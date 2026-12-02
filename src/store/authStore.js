@@ -4,7 +4,7 @@ import { create } from "zustand";
 const useAuthStore = create((set) => ({
   user: null,
   token: null,
-  isAuthenticated: false,
+  isAuthenticated: true ,
 
   login: (user, token) =>
     set({
