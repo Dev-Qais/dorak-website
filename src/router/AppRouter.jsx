@@ -1,20 +1,13 @@
 import { Routes, Route } from "react-router-dom";
 
 import MainLayout from "../layouts/MainLayout";
-
-// import Home from "../pages/Home";
-// import Catalog from "../pages/Catalog";
-// import Cafes from "../pages/Cafes";
-// import Cart from "../pages/Cart";
+import HomePage from "../features/home/HomePage";
 
 function AppRouter() {
   return (
     <Routes>
       <Route element={<MainLayout />}>
-        {/* <Route path="/" element={<Home />} />
-        <Route path="/catalog" element={<Catalog />} />
-        <Route path="/cafes" element={<Cafes />} />
-        <Route path="/cart" element={<Cart />} /> */}
+        <Route path="/" element={<HomePage />} />
       </Route>
     </Routes>
   );

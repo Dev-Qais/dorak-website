@@ -1,4 +1,3 @@
-
 import { useState } from "react";
 import { NavLink } from "react-router-dom";
 
@@ -68,7 +67,7 @@ function Header({ cartCount = 0, isAuthenticated = false, userName = "" }) {
         {/* Main Header */}
         <div
           dir="ltr"
-          className="flex items-center justify-between gap-3 px-4 pb-3 sm:px-6 lg:gap-6 lg:px-10 lg:pb-4"
+          className="flex items-center justify-between gap-3 px-4 py-6 sm:px-6 lg:gap-6 lg:px-10"
         >
           {/* Left Actions */}
           <div className="flex shrink-0 items-center justify-start gap-2 lg:gap-3">
@@ -208,7 +207,10 @@ function Header({ cartCount = 0, isAuthenticated = false, userName = "" }) {
               )}
             </form>
 
-            <div dir="rtl" className="flex flex-wrap items-center gap-2 text-xs">
+            <div
+              dir="rtl"
+              className="flex flex-wrap items-center gap-2 text-xs"
+            >
               <span className="text-gray-600">اقتراحات:</span>
 
               {["باقة سهرة العائلة", "كاتان", "للاعبَين"].map((item) => (
