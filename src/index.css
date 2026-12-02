@@ -1,18 +1,118 @@
-@import url("https://fonts.googleapis.com/css2?family=Baloo+Bhaijaan+2:wght@400;500;600;700;800&family=Tajawal:wght@400;500;600;700;800&display=swap");
 
 @import "tailwindcss";
 
+/* =================================
+   DORAK — Typography
+================================= */
+
+/* DG Ghayaty - Arabic */
+
+@font-face {
+  font-family: "DG Ghayaty";
+  src: url("./assets/fonts/dg-ghayaty-thin.ttf") format("truetype");
+  font-weight: 300;
+  font-style: normal;
+  font-display: swap;
+}
+
+@font-face {
+  font-family: "DG Ghayaty";
+  src: url("./assets/fonts/dg-ghayaty.ttf") format("truetype");
+  font-weight: 400;
+  font-style: normal;
+  font-display: swap;
+}
+
+@font-face {
+  font-family: "DG Ghayaty";
+  src: url("./assets/fonts/dg-ghayaty-bold.ttf") format("truetype");
+  font-weight: 700;
+  font-style: normal;
+  font-display: swap;
+}
+
+/* Baloo Bhaijaan 2 - English */
+
+@font-face {
+  font-family: "Baloo Bhaijaan 2";
+  src: url("./assets/fonts/Baloo_Bhaijaan_2/static/BalooBhaijaan2-Regular.ttf") format("truetype");
+  font-weight: 400;
+  font-style: normal;
+  font-display: swap;
+}
+
+@font-face {
+  font-family: "Baloo Bhaijaan 2";
+  src: url("./assets/fonts/Baloo_Bhaijaan_2/static/BalooBhaijaan2-Medium.ttf") format("truetype");
+  font-weight: 500;
+  font-style: normal;
+  font-display: swap;
+}
+
+@font-face {
+  font-family: "Baloo Bhaijaan 2";
+  src: url("./assets/fonts/Baloo_Bhaijaan_2/static/BalooBhaijaan2-SemiBold.ttf") format("truetype");
+  font-weight: 600;
+  font-style: normal;
+  font-display: swap;
+}
+
+@font-face {
+  font-family: "Baloo Bhaijaan 2";
+  src: url("./assets/fonts/Baloo_Bhaijaan_2/static/BalooBhaijaan2-Bold.ttf") format("truetype");
+  font-weight: 700;
+  font-style: normal;
+  font-display: swap;
+}
+
+@font-face {
+  font-family: "Baloo Bhaijaan 2";
+  src: url("./assets/fonts/Baloo_Bhaijaan_2/static/BalooBhaijaan2-ExtraBold.ttf") format("truetype");
+  font-weight: 800;
+  font-style: normal;
+  font-display: swap;
+}
+
+/* =================================
+   DORAK — Brand Design System
+================================= */
+
 @theme {
+  /* Brand Colors */
   --color-navy: #121f3b;
   --color-orange: #f47929;
-  --color-yellow: #ffc233;
+  --color-purple: #6d4092;
+  --color-purple-light: #efe6f7;
+
+  /* Neutral Colors */
+  --color-white: #ffffff;
+  --color-gray-600: #4b5565;
+  --color-gray-200: #e2e8f0;
+
+  /* Background Colors */
   --color-cream: #fff2eb;
-  --color-page: #fffbf8;
   --color-surface: #ffffff;
 
-  --font-sans: "Tajawal", sans-serif;
-  --font-display: "Baloo Bhaijaan 2", sans-serif;
+  /* Borders */
+  --color-border-warm: #ead9ce;
+
+  /* Interactive Colors */
+  --color-navy-hover: #1c2e54;
+  --color-navy-active: #0b1326;
+  --color-orange-active: #e0661a;
+  --color-cream-hover: #fff2eb;
+
+  /* Typography */
+  --font-sans: "DG Ghayaty", sans-serif;
+  --font-english: "Baloo Bhaijaan 2", sans-serif;
+
+  /* Radius */
+  --radius-button: 12px;
 }
+
+/* =================================
+   Global Styles
+================================= */
 
 * {
   box-sizing: border-box;
@@ -26,19 +126,27 @@ html {
 body {
   margin: 0;
   min-width: 320px;
-  background: var(--color-page);
+  background-color: var(--color-white);
   color: var(--color-navy);
   font-family: var(--font-sans);
   -webkit-font-smoothing: antialiased;
 }
 
-button,
+/* Form Elements */
+
 input,
-textarea {
-  font: inherit;
+textarea,
+select {
+  font-family: var(--font-english);
+}
+
+input::placeholder,
+textarea::placeholder {
+  font-family: var(--font-english);
 }
 
 button {
+  font: inherit;
   cursor: pointer;
 }
 
@@ -52,7 +160,9 @@ img {
   max-width: 100%;
 }
 
+/* Selection */
+
 ::selection {
-  color: #fff;
-  background: #f47929;
+  color: var(--color-white);
+  background-color: var(--color-orange);
 }
