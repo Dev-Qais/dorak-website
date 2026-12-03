@@ -1,67 +1,99 @@
-
-import { useRef } from "react";
+import { useCallback, useMemo, useRef } from "react";
 import { motion } from "framer-motion";
+import { ArrowLeft, ArrowRight, Sparkles } from "lucide-react";
+
 import FeaturedGameCard from "./FeaturedGameCard";
 import useFeaturedGamesAnimation from "../hooks/useFeaturedGamesAnimation";
 
-const games = [
+import equinoxImage from "../../../assets/card-image/equinox.png";
+import metropolysImage from "../../../assets/card-image/metrobolice.png";
+import mafiaImage from "../../../assets/card-image/mafia.png";
+import catanImage from "../../../assets/card-image/catan.png";
+import deceptionImage from "../../../assets/card-image/desipstion.png";
+
+export const GAMES = [
   {
     id: "equinox",
     name: "إكوينوكس",
     englishName: "Equinox",
     category: "ألعاب سهرة",
+    description: "مغامرة مليئة بالغموض والتحدي",
+    players: "2–5",
+    duration: "45 د",
+    age: "+10",
     price: "28,000",
-    image: "/images/games/equinox.jpg",
+    image: equinoxImage,
   },
   {
     id: "metropolys",
     name: "متروبوليس",
     englishName: "Metropolys",
     category: "استراتيجية",
+    description: "خطط بذكاء ونافس على السيطرة",
+    players: "2–4",
+    duration: "45 د",
+    age: "+10",
     price: "25,000",
-    image: "/images/games/metropolys.jpg",
+    image: metropolysImage,
   },
   {
     id: "mafia",
     name: "مافيا",
     englishName: "Mafia",
     category: "ألعاب سهرة",
-    description: "خداع وتحقيق جماعي لسهرات الأصدقاء",
+    description: "خداع وتحقيق ومواجهات بين الأصدقاء",
     players: "6–12",
     duration: "30 د",
     age: "+10",
     price: "25,000",
-    image: "/images/games/mafia.jpg",
+    image: mafiaImage,
   },
   {
     id: "catan",
     name: "كاتان",
     englishName: "Catan",
     category: "استراتيجية",
+    description: "اجمع الموارد وابنِ مستعمرتك",
+    players: "3–4",
+    duration: "60 د",
+    age: "+10",
     price: "55,000",
-    image: "/images/games/catan.jpg",
-    ownership: "أو تملّكها بعد التجربة",
+    image: catanImage,
   },
   {
     id: "deception",
     name: "ديسبشن",
     englishName: "Deception",
-    category: "استراتيجية",
+    category: "ألعاب سهرة",
+    description: "اكتشف الحقيقة قبل فوات الأوان",
+    players: "4–12",
+    duration: "30 د",
+    age: "+14",
     price: "30,000",
-    image: "/images/games/deception.jpg",
+    image: deceptionImage,
   },
 ];
 
-const tickerItems = [
-  "تجمّع الأصدقاء",
-  "سهرة العائلة",
+const CATEGORIES = [
+  "جميع الألعاب",
   "ألعاب استراتيجية",
-  "باقات 3 ألعاب",
-  "تملّكها بعد التجربة",
-  "تحدّي ثنائي",
+  "ألعاب سهرة",
+  "ألعاب عائلية",
+  "الأكثر طلباً",
+  "باقات مختارة",
 ];
 
-function FeaturedGamesFan({
+function getCircularDelta(index, activeIndex, total) {
+  let delta = index - activeIndex;
+
+  if (delta > total / 2) delta -= total;
+  if (delta < -total / 2) delta += total;
+
+  return delta;
+}
+
+export default function FeaturedGamesFan({
+  games = GAMES,
   onOpenGame,
   onViewCatalog,
   onAddToCart,
@@ -71,210 +103,193 @@ function FeaturedGamesFan({
   const {
     activeIndex,
     setActiveIndex,
-    getDelta,
-    getCardAnimation,
-    goToPrevious,
+    screenWidth,
+    layout,
     goToNext,
-    spring,
+    goToPrevious,
     shouldReduceMotion,
-    viewport,
+    spring,
   } = useFeaturedGamesAnimation(games.length);
 
-  const handlePointerDown = (event) => {
+  const handleKeyDown = useCallback(
+    (event) => {
+      if (event.key === "ArrowLeft") goToPrevious();
+      if (event.key === "ArrowRight") goToNext();
+    },
+    [goToNext, goToPrevious],
+  );
+
+  const handlePointerDown = useCallback((event) => {
     pointerStart.current = event.clientX;
-  };
+  }, []);
 
-  const handlePointerUp = (event) => {
-    if (pointerStart.current === null) return;
+  const handlePointerUp = useCallback(
+    (event) => {
+      if (pointerStart.current === null) return;
 
-    const difference = event.clientX - pointerStart.current;
+      const difference = event.clientX - pointerStart.current;
 
-    if (Math.abs(difference) > 45) {
-      if (difference > 0) {
-        goToNext();
-      } else {
-        goToPrevious();
+      if (Math.abs(difference) > 40) {
+        difference > 0 ? goToPrevious() : goToNext();
       }
-    }
 
-    pointerStart.current = null;
-  };
+      pointerStart.current = null;
+    },
+    [goToNext, goToPrevious],
+  );
 
-  const handleKeyDown = (event) => {
-    if (event.key === "ArrowLeft") goToPrevious();
-    if (event.key === "ArrowRight") goToNext();
-  };
+  const repeatedCategories = useMemo(() => [...CATEGORIES, ...CATEGORIES], []);
 
-  const repeatedTickerItems = [...tickerItems, ...tickerItems];
+  if (!games.length) return null;
 
   return (
     <section
       dir="rtl"
-      className="w-full bg-white px-3 pb-12 pt-10 sm:px-5 sm:pb-16 sm:pt-12 lg:px-10 lg:pb-20 lg:pt-14"
+      className="w-full mt-10 px-3 py-10 sm:px-6 sm:py-14 lg:mt-0 lg:px-10 lg:py-16"
     >
-      {/* Outer Container */}
-      <div className="mx-auto flex w-full max-w-[1360px] flex-col items-center gap-0">
-        {/* Navy Catalog Container */}
-        <div className="flex w-full max-w-[1280px] flex-col items-center overflow-hidden rounded-[24px] border-2 border-[#121F3B] bg-[#121F3B] pb-[52px] pt-6 shadow-[0_6px_0_0_#EAD7C9] sm:rounded-[30px] lg:rounded-[36px]">
+      <div className="mx-auto w-full max-w-[1360px]">
+        <div className="overflow-hidden rounded-[24px] border-2 border-[#121F3B] bg-[#121F3B] shadow-[0_6px_0_#EAD7C9] sm:rounded-[30px] lg:rounded-[36px]">
           {/* Category Marquee */}
-          <div className="flex h-[62px] w-full shrink-0 items-center overflow-hidden bg-[#121F3B]">
+          <div className="flex h-[62px] items-center overflow-hidden ">
             <motion.div
-              className="flex w-max shrink-0 items-center gap-[18px]"
-              animate={
-                shouldReduceMotion
-                  ? undefined
-                  : { x: ["0%", "-50%"] }
-              }
+              className="flex w-max items-center gap-4"
+              animate={shouldReduceMotion ? undefined : { x: ["0%", "50%"] }}
               transition={{
                 duration: 35,
                 ease: "linear",
                 repeat: Infinity,
               }}
             >
-              {repeatedTickerItems.map((item, index) => (
-                <div
-                  key={`${item}-${index}`}
-                  className="flex shrink-0 items-center gap-[18px]"
+              {repeatedCategories.map((category, index) => (
+                <span
+                  key={`${category}-${index}`}
+                  className="flex shrink-0 mt-4 items-center gap-2 rounded-lg border border-[#121F3B] bg-[#FFF2EB] px-3 py-2 text-[10px] font-black text-[#121F3B] shadow-[2px_2px_0_#F47929] sm:text-xs"
                 >
-                  <span className="inline-flex h-[38px] items-center gap-2 whitespace-nowrap rounded-[10px] border-[1.5px] border-[#121F3B] bg-[#FFF2EB] px-3 text-xs font-extrabold text-[#121F3B] shadow-[2px_2px_0_#F47929] sm:px-4 sm:text-[13px]">
-                    {item}
-                    <span className="h-[7px] w-[7px] shrink-0 rounded-full bg-[#F47929]" />
-                  </span>
-
-                  {index % 2 === 0 ? (
-                    <span className="text-xs text-[#F47929]">◀</span>
-                  ) : (
-                    <span className="text-sm text-[#FFC233]">✦</span>
-                  )}
-                </div>
+                  <span className="h-2 w-2 rounded-full bg-[#F47929]" />
+                  {category}
+                </span>
               ))}
             </motion.div>
           </div>
 
-          {/* Header Wrap */}
-          <div className="flex min-h-[104px] w-full flex-wrap items-center justify-between gap-4 px-4 py-6 sm:px-6 lg:px-8">
+          {/* Section Header */}
+          <div className="flex flex-wrap items-center justify-between gap-4 px-4 py-6 sm:px-7 lg:px-9">
+            <h2 className="text-xl font-black text-white sm:text-2xl lg:text-[30px]">
+              باقات وألعاب مختارة
+              <span className="mr-2 text-[#FFC233]">لسهرتك</span>
+              <span className="mr-2 text-[#F47929]">◀</span>
+            </h2>
+
             <button
               type="button"
               onClick={onViewCatalog}
-              className="flex h-[42px] shrink-0 items-center justify-center rounded-[10px] border-[1.5px] border-[#FFF2EB] bg-[#FFF2EB]/[0.08] px-[18px] text-xs font-extrabold text-[#FFF2EB] shadow-[3px_3px_0_#F47929] transition-colors hover:bg-[#F47929] sm:text-[13px]"
+              className="rounded-lg px-4 py-2 text-[11px] bg-white font-bold text-navy transition hover:border-[#F47929] hover:bg-[#F47929] sm:text-xs"
             >
-              عرض الكتالوج الكامل ←
+              عرض الكتالوج الكامل
+              <ArrowLeft className="mr-2 inline" size={14} />
             </button>
-
-            <h2 className="flex flex-wrap items-center gap-2 text-[23px] font-black leading-tight text-white sm:text-[28px] lg:text-[32px]">
-              باقات وألعاب مختارة
-              <span className="text-[#FFC233]">لسهرتك</span>
-              <span className="text-lg text-[#F47929]">◀</span>
-            </h2>
           </div>
 
-          {/* Featured Games Fan */}
+          {/* Cards Fan */}
           <div
-            tabIndex={0}
+            className="relative h-[clamp(390px,115vw,520px)] w-full touch-pan-y overflow-hidden sm:h-[540px] lg:h-[590px]"
             onKeyDown={handleKeyDown}
             onPointerDown={handlePointerDown}
             onPointerUp={handlePointerUp}
             onPointerCancel={() => {
               pointerStart.current = null;
             }}
-            className="relative h-[520px] w-full touch-pan-y overflow-hidden outline-none sm:h-[540px] lg:h-[564px]"
+            tabIndex={0}
             aria-label="الألعاب المختارة"
           >
             {games.map((game, index) => {
-              const delta = getDelta(index);
+              const delta = getCircularDelta(index, activeIndex, games.length);
+
               const distance = Math.abs(delta);
-              const isActive = delta === 0;
+              const active = delta === 0;
+              const hidden = distance > 2;
 
-              const cardAnimation = getCardAnimation(delta);
-
-              const cardSize = isActive
-                ? viewport === "mobile"
-                  ? "h-[460px] w-[min(88vw,340px)]"
-                  : viewport === "tablet"
-                    ? "h-[470px] w-[340px]"
-                    : "h-[500px] w-[380px]"
+              const scale = active
+                ? 1
                 : distance === 1
-                  ? viewport === "mobile"
-                    ? "h-[370px] w-[260px]"
-                    : viewport === "tablet"
-                      ? "h-[380px] w-[280px]"
-                      : "h-[400px] w-[300px]"
-                  : viewport === "tablet"
-                    ? "h-[345px] w-[255px]"
-                    : "h-[356px] w-[265px]";
+                  ? layout.sideScale
+                  : layout.outerScale;
 
-              const isHiddenOnMobile =
-                viewport === "mobile" && distance > 1;
+              const x = delta * layout.step;
+              const rotate = delta * (screenWidth < 640 ? 7 : 9);
+              const y = active ? 0 : distance === 1 ? 18 : 38;
 
               return (
-                <div
+                <motion.div
                   key={game.id}
-                  className="absolute left-1/2 top-4 -translate-x-1/2"
+                  initial={false}
+                  animate={{
+                    x,
+                    y,
+                    rotate,
+                    scale,
+                    opacity: hidden ? 0 : 1,
+                  }}
+                  transition={spring}
+                  onClick={() => {
+                    if (!active) setActiveIndex(index);
+                  }}
+                  className="absolute left-1/2 top-1/2 cursor-pointer"
+                  style={{
+                    width: layout.width,
+                    height: layout.height,
+                    marginLeft: `calc(${layout.width} / -2)`,
+                    marginTop: `calc(${layout.height} / -2)`,
+                    zIndex: 20 - distance,
+                    transformOrigin: "center center",
+                    pointerEvents: hidden ? "none" : "auto",
+                  }}
+                  aria-hidden={hidden}
                 >
-                  <motion.div
-                    initial={false}
-                    animate={cardAnimation}
-                    transition={spring}
-                    onClick={() => {
-                      if (!isActive) setActiveIndex(index);
-                    }}
-                    aria-hidden={isHiddenOnMobile}
-                    className={`
-                      ${cardSize}
-                      ${isActive ? "cursor-default" : "cursor-pointer"}
-                      ${isHiddenOnMobile ? "pointer-events-none" : ""}
-                    `}
-                  >
-                    <FeaturedGameCard
-                      game={game}
-                      isActive={isActive}
-                      onOpenGame={() => onOpenGame?.(game)}
-                      onAddToCart={() => onAddToCart?.(game)}
-                    />
-                  </motion.div>
-                </div>
+                  <FeaturedGameCard
+                    game={game}
+                    active={active}
+                    onDetails={() => onOpenGame?.(game)}
+                    onAddToCart={() => onAddToCart?.(game)}
+                  />
+                </motion.div>
               );
             })}
 
-            {/* Previous Button */}
+            {/* Previous */}
             <button
               type="button"
               onClick={goToPrevious}
               aria-label="اللعبة السابقة"
-              className="absolute left-2 top-[42%] z-40 flex h-10 w-10 items-center justify-center rounded-full border-2 border-[#121F3B] bg-white text-lg font-extrabold text-[#121F3B] shadow-[3px_3px_0_#F47929] transition hover:-translate-y-0.5 sm:left-4 sm:top-1/2 sm:h-12 sm:w-12"
+              className="absolute left-3 top-1/2 z-40 flex h-10 w-10 -translate-y-1/2 items-center justify-center rounded-full border-2 border-[#121F3B] bg-white text-[#121F3B] shadow-[3px_3px_0_#F47929] transition hover:scale-105 sm:left-5 sm:h-12 sm:w-12"
             >
-              ←
+              <ArrowLeft size={20} />
             </button>
 
-            {/* Next Button */}
+            {/* Next */}
             <button
               type="button"
               onClick={goToNext}
               aria-label="اللعبة التالية"
-              className="absolute right-2 top-[42%] z-40 flex h-10 w-10 items-center justify-center rounded-full border-2 border-[#121F3B] bg-white text-lg font-extrabold text-[#121F3B] shadow-[3px_3px_0_#F47929] transition hover:-translate-y-0.5 sm:right-4 sm:top-1/2 sm:h-12 sm:w-12"
+              className="absolute right-3 top-1/2 z-40 flex h-10 w-10 -translate-y-1/2 items-center justify-center rounded-full border-2 border-[#121F3B] bg-white text-[#121F3B] shadow-[3px_3px_0_#F47929] transition hover:scale-105 sm:right-5 sm:h-12 sm:w-12"
             >
-              →
+              <ArrowRight size={20} />
             </button>
 
             {/* Pagination */}
-            <div className="absolute bottom-3 left-1/2 z-40 flex -translate-x-1/2 items-center justify-center gap-2">
+            <div className="absolute bottom-4 left-1/2 z-40 flex -translate-x-1/2 items-center gap-2">
               {games.map((game, index) => (
                 <button
                   key={game.id}
                   type="button"
-                  aria-label={`اختر ${game.name}`}
-                  aria-current={
-                    index === activeIndex ? "true" : undefined
-                  }
                   onClick={() => setActiveIndex(index)}
-                  className={`
-                    h-2 rounded-full transition-all duration-300
-                    ${
-                      index === activeIndex
-                        ? "w-7 bg-[#F47929]"
-                        : "w-2 bg-white/35 hover:bg-white/70"
-                    }
-                  `}
+                  aria-label={`عرض ${game.name}`}
+                  aria-current={activeIndex === index ? "true" : undefined}
+                  className={`h-2 rounded-full transition-all duration-300 ${
+                    activeIndex === index
+                      ? "w-7 bg-[#F47929]"
+                      : "w-2 bg-white/40 hover:bg-white/80"
+                  }`}
                 />
               ))}
             </div>
@@ -284,5 +299,3 @@ function FeaturedGamesFan({
     </section>
   );
 }
-
-export default FeaturedGamesFan;
