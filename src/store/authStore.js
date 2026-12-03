@@ -1,24 +1,71 @@
 
 import { create } from "zustand";
+import { persist, createJSONStorage } from "zustand/middleware";
 
-const useAuthStore = create((set) => ({
-  user: null,
-  token: null,
-  isAuthenticated: true ,
-
-  login: (user, token) =>
-    set({
-      user,
-      token,
-      isAuthenticated: true,
-    }),
-
-  logout: () =>
-    set({
+const useAuthStore = create(
+  persist(
+    (set) => ({
+      // Authentication data
       user: null,
-      token: null,
+      accessToken: null,
+      refreshToken: null,
+      expiresIn: null,
+
+      // Authentication status
       isAuthenticated: false,
+      isInitializing: true,
+
+      // Save authentication data after login
+      login: ({ user, accessToken, refreshToken, expiresIn }) =>
+        set({
+          user,
+          accessToken,
+          refreshToken,
+          expiresIn,
+          isAuthenticated: true,
+          isInitializing: false,
+        }),
+
+      // Update tokens after successful refresh
+      updateTokens: ({ accessToken, refreshToken, expiresIn }) =>
+        set({
+          accessToken,
+          refreshToken,
+          expiresIn,
+          isAuthenticated: true,
+        }),
+
+      // Update authenticated user
+      setUser: (user) => set({ user }),
+
+      // Finish initial session restoration
+      finishInitialization: () =>
+        set({
+          isInitializing: false,
+        }),
+
+      // Clear authentication data
+      logout: () =>
+        set({
+          user: null,
+          accessToken: null,
+          refreshToken: null,
+          expiresIn: null,
+          isAuthenticated: false,
+          isInitializing: false,
+        }),
     }),
-}));
+    {
+      name: "dorak-website-auth",
+
+      storage: createJSONStorage(() => sessionStorage),
+
+      // Persist refresh token only
+      partialize: (state) => ({
+        refreshToken: state.refreshToken,
+      }),
+    },
+  ),
+);
 
 export default useAuthStore;
