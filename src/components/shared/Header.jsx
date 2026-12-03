@@ -4,15 +4,25 @@ import { NavLink } from "react-router-dom";
 
 import Brand from "./Brand";
 import MobileMenu from "./MobileMenu";
+import CartDrawer from "./CartDrawer";
+import Button from "../ui/Button";
+
+import useCartStore from "../../store/cartStore";
 import { navigationLinks } from "../../data/navigation";
 
 import searchIcon from "../../assets/icons/search.svg";
 import cartIcon from "../../assets/icons/shopping-cart.svg";
 
-function Header({ cartCount = 0, isAuthenticated = false, userName = "" }) {
+function Header({
+  isAuthenticated = false,
+  userName = "",
+}) {
   const [isSearchOpen, setIsSearchOpen] = useState(false);
   const [isMenuOpen, setIsMenuOpen] = useState(false);
+  const [isCartOpen, setIsCartOpen] = useState(false);
   const [searchValue, setSearchValue] = useState("");
+
+  const cartCount = useCartStore((state) => state.items.length);
 
   const closePanels = () => {
     setIsSearchOpen(false);
@@ -29,11 +39,17 @@ function Header({ cartCount = 0, isAuthenticated = false, userName = "" }) {
     setIsSearchOpen(false);
   };
 
+  const openCart = () => {
+    closePanels();
+    setIsCartOpen(true);
+  };
+
   const renderCart = () => (
-    <NavLink
-      to="/cart"
-      onClick={closePanels}
-      aria-label={`سلة التسوق، ${cartCount} منتجات`}
+    <button
+      type="button"
+      onClick={openCart}
+      aria-label={`فتح سلة التسوق، ${cartCount} منتجات`}
+      aria-expanded={isCartOpen}
       className="relative flex size-10 shrink-0 items-center justify-center rounded-xl border border-navy/80 bg-white transition-all duration-200 hover:border-orange hover:bg-cream"
     >
       <img src={cartIcon} alt="" className="size-5" />
@@ -43,7 +59,7 @@ function Header({ cartCount = 0, isAuthenticated = false, userName = "" }) {
           {cartCount > 99 ? "99+" : cartCount}
         </span>
       )}
-    </NavLink>
+    </button>
   );
 
   const renderSearch = () => (
@@ -68,7 +84,7 @@ function Header({ cartCount = 0, isAuthenticated = false, userName = "" }) {
         {/* Main Header */}
         <div
           dir="ltr"
-          className="flex items-center justify-between gap-3 px-4 pb-3 sm:px-6 lg:gap-6 lg:px-10 lg:pb-4"
+          className="flex items-center justify-between gap-3 px-4 py-6 sm:px-6 lg:gap-6 lg:px-10"
         >
           {/* Left Actions */}
           <div className="flex shrink-0 items-center justify-start gap-2 lg:gap-3">
@@ -90,7 +106,9 @@ function Header({ cartCount = 0, isAuthenticated = false, userName = "" }) {
                   to="/login"
                   className="inline-flex shrink-0 items-center justify-center rounded-xl bg-navy px-6 py-2.5 text-sm font-bold transition-colors hover:bg-navy/90"
                 >
-                  <span className="whitespace-nowrap text-white">دخول</span>
+                  <span className="whitespace-nowrap text-white">
+                    دخول
+                  </span>
                 </NavLink>
               )}
             </div>
@@ -208,7 +226,10 @@ function Header({ cartCount = 0, isAuthenticated = false, userName = "" }) {
               )}
             </form>
 
-            <div dir="rtl" className="flex flex-wrap items-center gap-2 text-xs">
+            <div
+              dir="rtl"
+              className="flex flex-wrap items-center gap-2 text-xs"
+            >
               <span className="text-gray-600">اقتراحات:</span>
 
               {["باقة سهرة العائلة", "كاتان", "للاعبَين"].map((item) => (
@@ -226,12 +247,18 @@ function Header({ cartCount = 0, isAuthenticated = false, userName = "" }) {
         </div>
       </header>
 
-      {/* Mobile Menu - Outside Header */}
+      {/* Mobile Menu */}
       <MobileMenu
         isOpen={isMenuOpen}
         onClose={() => setIsMenuOpen(false)}
         isAuthenticated={isAuthenticated}
         userName={userName}
+      />
+
+      {/* Cart Drawer */}
+      <CartDrawer
+        isOpen={isCartOpen}
+        onClose={() => setIsCartOpen(false)}
       />
     </>
   );
