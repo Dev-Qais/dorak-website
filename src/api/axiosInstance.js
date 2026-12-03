@@ -1,10 +1,109 @@
-import axios from "axios";
 
- export const axiosInstance = axios.create({
-  baseURL: "https://dorakapi-production.up.railway.app/api/v1",
+import axios from "axios";
+import useAuthStore from "../store/authStore";
+import { refreshSession } from "./refreshApi";
+
+const BASE_URL =
+  import.meta.env.VITE_API_BASE_URL || "/api/v1";
+
+const axiosInstance = axios.create({
+  baseURL: BASE_URL,
   headers: {
     Accept: "application/json",
     "Content-Type": "application/json",
   },
   timeout: 15000,
 });
+
+export const refreshClient = axios.create({
+  baseURL: BASE_URL,
+  headers: {
+    Accept: "application/json",
+    "Content-Type": "application/json",
+  },
+  timeout: 15000,
+});
+
+let refreshPromise = null;
+
+// Attach Access Token to every request.
+axiosInstance.interceptors.request.use((config) => {
+  const accessToken = useAuthStore.getState().accessToken;
+
+  if (accessToken) {
+    config.headers.Authorization = `Bearer ${accessToken}`;
+  }
+
+  return config;
+});
+
+// Handle expired Access Tokens.
+axiosInstance.interceptors.response.use(
+  (response) => response,
+
+  async (error) => {
+    const originalRequest = error.config;
+
+    if (
+      error.response?.status !== 401 ||
+      !originalRequest ||
+      originalRequest._retry ||
+      originalRequest.url?.includes("/auth/refresh") ||
+      originalRequest.url?.includes("/auth/login") ||
+      originalRequest.url?.includes("/auth/register")
+    ) {
+      return Promise.reject(error);
+    }
+
+    const { refreshToken, updateTokens, logout } =
+      useAuthStore.getState();
+
+    if (!refreshToken) {
+      logout();
+      return Promise.reject(error);
+    }
+
+    originalRequest._retry = true;
+
+    try {
+      if (!refreshPromise) {
+        refreshPromise = refreshSession(refreshToken)
+          .then((data) => {
+            if (
+              !data.accessToken ||
+              !data.refreshToken ||
+              !data.expiresIn
+            ) {
+              throw new Error("Invalid refresh response");
+            }
+
+            updateTokens({
+              accessToken: data.accessToken,
+              refreshToken: data.refreshToken,
+              expiresIn: data.expiresIn,
+            });
+
+            return data.accessToken;
+          })
+          .catch((refreshError) => {
+            logout();
+            throw refreshError;
+          })
+          .finally(() => {
+            refreshPromise = null;
+          });
+      }
+
+      const newAccessToken = await refreshPromise;
+
+      originalRequest.headers.Authorization =
+        `Bearer ${newAccessToken}`;
+
+      return axiosInstance(originalRequest);
+    } catch (refreshError) {
+      return Promise.reject(refreshError);
+    }
+  },
+);
+
+export default axiosInstance;

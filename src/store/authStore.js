@@ -57,12 +57,13 @@ const useAuthStore = create(
     }),
     {
       name: "dorak-website-auth",
-
       storage: createJSONStorage(() => sessionStorage),
 
-      // Persist refresh token only
+      // Persist only the user snapshot and refresh token.
       partialize: (state) => ({
+        user: state.user,
         refreshToken: state.refreshToken,
+        isAuthenticated: Boolean(state.user),
       }),
     },
   ),
