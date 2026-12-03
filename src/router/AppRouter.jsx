@@ -1,23 +1,34 @@
-import { Routes, Route } from "react-router-dom";
+import { createBrowserRouter, Navigate } from "react-router-dom";
 
 import MainLayout from "../layouts/MainLayout";
+import Catalog from "../features/catalog/pages/CatalogPage";
 
-// import Home from "../pages/Home";
-// import Catalog from "../pages/Catalog";
-// import Cafes from "../pages/Cafes";
-// import Cart from "../pages/Cart";
+// import HomePage from "../features/home/pages/HomePage";
+// import CafesPage from "../features/cafes/pages/CafesPage";
+// import CartPage from "../features/cart/pages/CartPage";
 
-function AppRouter() {
-  return (
-    <Routes>
-      <Route element={<MainLayout />}>
-        {/* <Route path="/" element={<Home />} />
-        <Route path="/catalog" element={<Catalog />} />
-        <Route path="/cafes" element={<Cafes />} />
-        <Route path="/cart" element={<Cart />} /> */}
-      </Route>
-    </Routes>
-  );
-}
+const router = createBrowserRouter([
+  {
+    element: <MainLayout />,
+    children: [
+      {
+        path: "/",
+        element: <Navigate to="/catalog" replace />,
+      },
+      {
+        path: "/catalog",
+        element: <Catalog />,
+      },
+      // {
+      //   path: "/cafes",
+      //   element: <CafesPage />,
+      // },
+      // {
+      //   path: "/cart",
+      //   element: <CartPage />,
+      // },
+    ],
+  },
+]);
 
-export default AppRouter;
+export default router;
