@@ -1,47 +1,84 @@
-
-import { useState } from "react";
+import { useState, useEffect, useRef } from "react";
 import { NavLink } from "react-router-dom";
+import { FaUser, FaSignOutAlt, FaChevronDown } from "react-icons/fa";
 
 import Brand from "./Brand";
 import MobileMenu from "./MobileMenu";
 import CartDrawer from "./CartDrawer";
-import Button from "../ui/Button";
 
 import useCartStore from "../../store/cartStore";
+import useAuthStore from "../../store/authStore";
 import { navigationLinks } from "../../data/navigation";
 
 import searchIcon from "../../assets/icons/search.svg";
 import cartIcon from "../../assets/icons/shopping-cart.svg";
 
-function Header({
-  isAuthenticated = false,
-  userName = "",
-}) {
+function Header() {
   const [isSearchOpen, setIsSearchOpen] = useState(false);
   const [isMenuOpen, setIsMenuOpen] = useState(false);
   const [isCartOpen, setIsCartOpen] = useState(false);
+  const [isAccountOpen, setIsAccountOpen] = useState(false);
   const [searchValue, setSearchValue] = useState("");
 
+  const accountRef = useRef(null);
+
   const cartCount = useCartStore((state) => state.items.length);
+  const isAuthenticated = useAuthStore((state) => state.isAuthenticated);
+  const user = useAuthStore((state) => state.user);
+  const logout = useAuthStore((state) => state.logout);
+
+  const userName = user?.name || "";
+
+  useEffect(() => {
+    const handleClickOutside = (event) => {
+      if (accountRef.current && !accountRef.current.contains(event.target)) {
+        setIsAccountOpen(false);
+      }
+    };
+
+    const handleEscape = (event) => {
+      if (event.key === "Escape") setIsAccountOpen(false);
+    };
+
+    document.addEventListener("mousedown", handleClickOutside);
+    document.addEventListener("keydown", handleEscape);
+
+    return () => {
+      document.removeEventListener("mousedown", handleClickOutside);
+      document.removeEventListener("keydown", handleEscape);
+    };
+  }, []);
+
+  useEffect(() => {
+    setIsAccountOpen(false);
+  }, [isAuthenticated]);
 
   const closePanels = () => {
     setIsSearchOpen(false);
     setIsMenuOpen(false);
+    setIsAccountOpen(false);
   };
 
   const toggleSearch = () => {
     setIsSearchOpen((current) => !current);
     setIsMenuOpen(false);
+    setIsAccountOpen(false);
   };
 
   const toggleMenu = () => {
     setIsMenuOpen((current) => !current);
     setIsSearchOpen(false);
+    setIsAccountOpen(false);
   };
 
   const openCart = () => {
     closePanels();
     setIsCartOpen(true);
+  };
+
+  const handleLogout = () => {
+    logout();
+    closePanels();
   };
 
   const renderCart = () => (
@@ -78,39 +115,88 @@ function Header({
     </button>
   );
 
+  const renderAuthAction = () => {
+    if (!isAuthenticated) {
+      return (
+        <NavLink
+          to="/login"
+          className="inline-flex shrink-0 items-center justify-center rounded-lg bg-navy px-5 py-2.5 text-sm font-bold text-white transition-colors hover:bg-orange"
+        >
+          <span className="text-white">دخول</span>
+        </NavLink>
+      );
+    }
+
+    return (
+      <div ref={accountRef} className="relative">
+        <button
+          type="button"
+          onClick={() => setIsAccountOpen((current) => !current)}
+          aria-expanded={isAccountOpen}
+          aria-haspopup="menu"
+          className={`flex min-h-10 items-center gap-2 rounded-lg border px-3 py-2 text-sm font-bold transition-colors ${
+            isAccountOpen
+              ? "border-orange bg-cream text-orange"
+              : "border-navy/80 bg-white text-navy hover:border-orange"
+          }`}
+        >
+          <span className="flex size-7 items-center justify-center rounded-full bg-navy text-cream">
+            {userName.trim().charAt(0) || <FaUser size={12} />}
+          </span>
+
+          <span className="max-w-[110px] truncate">{userName || "حسابي"}</span>
+
+          <FaChevronDown
+            size={10}
+            className={`transition-transform duration-200 ${
+              isAccountOpen ? "rotate-180" : ""
+            }`}
+          />
+        </button>
+
+        {isAccountOpen && (
+          <div
+            role="menu"
+            className="absolute left-0 top-full z-[70] mt-2 w-48 overflow-hidden rounded-xl border border-navy/10 bg-white p-1.5 shadow-xl shadow-navy/10"
+          >
+            <NavLink
+              to="/account"
+              role="menuitem"
+              onClick={() => setIsAccountOpen(false)}
+              className="flex items-center gap-3 rounded-lg px-3 py-3 text-sm font-medium text-navy transition-colors hover:bg-cream hover:text-orange"
+            >
+              <FaUser size={14} />
+              حسابي
+            </NavLink>
+
+            <div className="my-1 border-t border-navy/10" />
+
+            <button
+              type="button"
+              role="menuitem"
+              onClick={handleLogout}
+              className="flex w-full items-center gap-3 rounded-lg px-3 py-3 text-sm font-medium text-red-600 transition-colors hover:bg-red-50"
+            >
+              <FaSignOutAlt size={14} />
+              تسجيل الخروج
+            </button>
+          </div>
+        )}
+      </div>
+    );
+  };
+
   return (
     <>
       <header className="sticky top-0 z-50 border-b border-[#e8ded5] bg-white/95 backdrop-blur-md">
-        {/* Main Header */}
         <div
           dir="ltr"
-          className="flex items-center justify-between gap-3 px-4 py-6 sm:px-6 lg:gap-6 lg:px-10"
+          className="flex items-center justify-between gap-3 px-4 py-4 sm:px-6 lg:gap-6 lg:px-10"
         >
           {/* Left Actions */}
           <div className="flex shrink-0 items-center justify-start gap-2 lg:gap-3">
             <div className="hidden items-center gap-3 lg:flex">
-              {isAuthenticated ? (
-                <button
-                  type="button"
-                  className="flex items-center gap-2 rounded-xl border border-navy/80 px-3 py-2 text-sm font-bold text-navy transition-colors hover:border-orange"
-                >
-                  <span className="flex size-7 items-center justify-center rounded-full bg-navy text-cream">
-                    {userName.trim().charAt(0) || "ح"}
-                  </span>
-
-                  <span>{userName || "حسابي"}</span>
-                  <span className="text-xs">⌄</span>
-                </button>
-              ) : (
-                <NavLink
-                  to="/login"
-                  className="inline-flex shrink-0 items-center justify-center rounded-xl bg-navy px-6 py-2.5 text-sm font-bold transition-colors hover:bg-navy/90"
-                >
-                  <span className="whitespace-nowrap text-white">
-                    دخول
-                  </span>
-                </NavLink>
-              )}
+              {renderAuthAction()}
             </div>
 
             {renderCart()}
@@ -139,7 +225,6 @@ function Header({
                 {({ isActive }) => (
                   <>
                     <span>{item.label}</span>
-
                     <span
                       className={`absolute bottom-0 right-0 h-[3px] rounded-full bg-orange transition-all duration-300 ${
                         isActive ? "w-full" : "w-0"
@@ -175,13 +260,11 @@ function Header({
                   isMenuOpen ? "translate-y-2 rotate-45" : ""
                 }`}
               />
-
               <span
                 className={`h-[2px] w-full rounded-full bg-navy transition-all duration-200 ${
                   isMenuOpen ? "scale-x-0 opacity-0" : ""
                 }`}
               />
-
               <span
                 className={`h-[2px] w-full rounded-full bg-navy transition-all duration-300 ${
                   isMenuOpen ? "-translate-y-2 -rotate-45" : ""
@@ -247,7 +330,6 @@ function Header({
         </div>
       </header>
 
-      {/* Mobile Menu */}
       <MobileMenu
         isOpen={isMenuOpen}
         onClose={() => setIsMenuOpen(false)}
@@ -255,11 +337,7 @@ function Header({
         userName={userName}
       />
 
-      {/* Cart Drawer */}
-      <CartDrawer
-        isOpen={isCartOpen}
-        onClose={() => setIsCartOpen(false)}
-      />
+      <CartDrawer isOpen={isCartOpen} onClose={() => setIsCartOpen(false)} />
     </>
   );
 }
