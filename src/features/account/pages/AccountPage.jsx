@@ -6,7 +6,6 @@ import {
   CalendarDays,
   ChevronLeft,
   CircleUserRound,
-  Clock3,
   Crown,
   Mail,
   MapPin,
@@ -14,7 +13,6 @@ import {
   Phone,
   ShieldCheck,
   Sparkles,
-  UserRound,
 } from "lucide-react";
 import { motion } from "framer-motion";
 import useAuthStore from "../../../store/authStore";
