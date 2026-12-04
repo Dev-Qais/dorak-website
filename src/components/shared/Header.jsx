@@ -1,27 +1,25 @@
+
 import { useState, useEffect, useRef } from "react";
-import { NavLink, useNavigate } from "react-router-dom";
+import { NavLink } from "react-router-dom";
 import { FaUser, FaSignOutAlt, FaChevronDown } from "react-icons/fa";
 
 import Brand from "./Brand";
 import MobileMenu from "./MobileMenu";
 import CartDrawer from "./CartDrawer";
+import HeaderSearch from "./HeaderSearch";
 
 import useCartStore from "../../store/cartStore";
 import useAuthStore from "../../store/authStore";
 import { navigationLinks } from "../../data/navigation";
 
-import searchIcon from "../../assets/icons/search.svg";
 import cartIcon from "../../assets/icons/shopping-cart.svg";
 
 function Header() {
-  const [isSearchOpen, setIsSearchOpen] = useState(false);
   const [isMenuOpen, setIsMenuOpen] = useState(false);
   const [isCartOpen, setIsCartOpen] = useState(false);
   const [isAccountOpen, setIsAccountOpen] = useState(false);
-  const [searchValue, setSearchValue] = useState("");
 
   const accountRef = useRef(null);
-  const navigate = useNavigate();
 
   const cartCount = useCartStore((state) => state.items.length);
   const isAuthenticated = useAuthStore((state) => state.isAuthenticated);
@@ -38,7 +36,9 @@ function Header() {
     };
 
     const handleEscape = (event) => {
-      if (event.key === "Escape") setIsAccountOpen(false);
+      if (event.key === "Escape") {
+        setIsAccountOpen(false);
+      }
     };
 
     document.addEventListener("mousedown", handleClickOutside);
@@ -50,8 +50,7 @@ function Header() {
     };
   }, []);
 
-  // إغلاق قائمة الحساب عند تغيّر حالة تسجيل الدخول (تعديل الحالة أثناء الرسم
-  // بدل useEffect، وهو النمط الذي توصي به React لهذه الحالة).
+  // إغلاق قائمة الحساب عند تغيّر حالة تسجيل الدخول.
   const [wasAuthenticated, setWasAuthenticated] = useState(isAuthenticated);
 
   if (wasAuthenticated !== isAuthenticated) {
@@ -60,37 +59,13 @@ function Header() {
   }
 
   const closePanels = () => {
-    setIsSearchOpen(false);
-    setIsMenuOpen(false);
-    setIsAccountOpen(false);
-  };
-
-  const toggleSearch = () => {
-    setIsSearchOpen((current) => !current);
     setIsMenuOpen(false);
     setIsAccountOpen(false);
   };
 
   const toggleMenu = () => {
     setIsMenuOpen((current) => !current);
-    setIsSearchOpen(false);
     setIsAccountOpen(false);
-  };
-
-  const submitSearch = (value) => {
-    const query = value.trim();
-
-    setSearchValue(query);
-    setIsSearchOpen(false);
-
-    navigate(
-      query ? `/catalog?q=${encodeURIComponent(query)}` : "/catalog",
-    );
-  };
-
-  const handleSearchSubmit = (event) => {
-    event.preventDefault();
-    submitSearch(searchValue);
   };
 
   const openCart = () => {
@@ -118,22 +93,6 @@ function Header() {
           {cartCount > 99 ? "99+" : cartCount}
         </span>
       )}
-    </button>
-  );
-
-  const renderSearch = () => (
-    <button
-      type="button"
-      onClick={toggleSearch}
-      aria-label={isSearchOpen ? "إغلاق البحث" : "فتح البحث"}
-      aria-expanded={isSearchOpen}
-      className={`flex size-10 shrink-0 items-center justify-center rounded-xl border transition-all duration-200 ${
-        isSearchOpen
-          ? "border-orange bg-cream"
-          : "border-navy/80 bg-white hover:border-orange hover:bg-cream"
-      }`}
-    >
-      <img src={searchIcon} alt="" className="size-[19px]" />
     </button>
   );
 
@@ -166,7 +125,9 @@ function Header() {
             {userName.trim().charAt(0) || <FaUser size={12} />}
           </span>
 
-          <span className="max-w-[110px] truncate">{userName || "حسابي"}</span>
+          <span className="max-w-[110px] truncate">
+            {userName || "حسابي"}
+          </span>
 
           <FaChevronDown
             size={10}
@@ -222,7 +183,7 @@ function Header() {
             </div>
 
             {renderCart()}
-            {renderSearch()}
+            <HeaderSearch />
           </div>
 
           {/* Navigation */}
@@ -295,61 +256,6 @@ function Header() {
             </span>
           </button>
         </div>
-
-        {/* Search Panel */}
-        <div
-          inert={!isSearchOpen}
-          className={`overflow-hidden border-t border-border-warm bg-white transition-all duration-300 ${
-            isSearchOpen
-              ? "max-h-52 opacity-100"
-              : "pointer-events-none max-h-0 opacity-0"
-          }`}
-        >
-          <div className="mx-auto flex max-w-[1200px] flex-col gap-3 px-4 py-5 sm:px-6 lg:px-10">
-            <form
-              dir="rtl"
-              onSubmit={handleSearchSubmit}
-              className="flex items-center gap-3 rounded-xl border border-navy/30 px-4 py-3 focus-within:border-orange"
-            >
-              <input
-                type="search"
-                value={searchValue}
-                onChange={(event) => setSearchValue(event.target.value)}
-                placeholder="ابحث عن لعبة أو باقة..."
-                className="min-w-0 flex-1 bg-transparent text-right text-sm text-navy outline-none placeholder:text-gray-600"
-              />
-
-              {searchValue && (
-                <button
-                  type="button"
-                  onClick={() => setSearchValue("")}
-                  aria-label="مسح البحث"
-                  className="text-xl text-navy"
-                >
-                  ×
-                </button>
-              )}
-            </form>
-
-            <div
-              dir="rtl"
-              className="flex flex-wrap items-center gap-2 text-xs"
-            >
-              <span className="text-gray-600">اقتراحات:</span>
-
-              {["باقة سهرة العائلة", "كاتان", "للاعبَين"].map((item) => (
-                <button
-                  key={item}
-                  type="button"
-                  onClick={() => submitSearch(item)}
-                  className="rounded-full border border-navy/15 px-3 py-1.5 text-navy transition-colors hover:border-orange hover:text-orange"
-                >
-                  {item}
-                </button>
-              ))}
-            </div>
-          </div>
-        </div>
       </header>
 
       <MobileMenu
@@ -359,7 +265,10 @@ function Header() {
         userName={userName}
       />
 
-      <CartDrawer isOpen={isCartOpen} onClose={() => setIsCartOpen(false)} />
+      <CartDrawer
+        isOpen={isCartOpen}
+        onClose={() => setIsCartOpen(false)}
+      />
     </>
   );
 }

@@ -8,7 +8,7 @@ function PawnTrack() {
   const [activeStep, setActiveStep] = useState(0);
 
   return (
-    <section className="rounded-3xl bg-cream px-6 py-8 sm:mx-0 lg:px-8 lg:py-12">
+    <section id="how-it-works" className="rounded-3xl bg-cream px-6 py-8 sm:mx-0 lg:px-8 lg:py-12">
       <div className="mx-auto max-w-7xl">
         <SectionHeading
           title="كيف تعمل دورك؟"
