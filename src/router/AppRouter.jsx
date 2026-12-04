@@ -9,6 +9,7 @@ import CatalogPage from "../features/catalog/pages/CatalogPage";
 import ProtectedRoute from "./ProtectedRoute";
 import GuestRoute from "./GuestRoute";
 import OrdersPage from "../features/account/pages/OrdersPage";
+import EventsPage from "../features/events/pages/EventsPage";
 
 function AppRouter() {
   return (
@@ -16,6 +17,7 @@ function AppRouter() {
       <Route element={<MainLayout />}>
         <Route path="/" element={<HomePage />} />
         <Route path="/catalog" element={<CatalogPage />} />
+        <Route path="/cafes" element={<EventsPage />} />
 
         {/* Guest-only routes */}
         <Route element={<GuestRoute />}>
