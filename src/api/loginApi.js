@@ -1,5 +1,5 @@
 
-import {axiosInstance} from "./axiosInstance";
+import axiosInstance from "./axiosInstance";
 
 export const loginAccount = async (payload) => {
   const { data } = await axiosInstance.post(
