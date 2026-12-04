@@ -6,7 +6,6 @@ import AuthPage from "../features/auth/pages/AuthPage";
 import AccountPage from "../features/account/pages/AccountPage";
 import ProtectedRoute from "./ProtectedRoute";
 import CatalogPage from "../features/catalog/pages/CatalogPage";
-
 function AppRouter() {
   return (
     <Routes>
