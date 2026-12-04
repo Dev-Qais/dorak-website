@@ -20,7 +20,6 @@ function LoginForm() {
   });
 
   const [showPassword, setShowPassword] = useState(false);
-  const [rememberMe, setRememberMe] = useState(false);
 
   const handleChange = (event) => {
     const { name, value } = event.target;
@@ -100,26 +99,6 @@ function LoginForm() {
         </div>
       </div>
 
-      {/* Options */}
-      <div className="flex items-center justify-between gap-3 text-xs">
-        <button
-          type="button"
-          className="font-bold text-orange transition hover:text-navy"
-        >
-          نسيت كلمة المرور؟
-        </button>
-
-        <label className="flex cursor-pointer items-center gap-2 text-navy">
-          <input
-            type="checkbox"
-            checked={rememberMe}
-            onChange={(event) => setRememberMe(event.target.checked)}
-            className="size-4 accent-orange"
-          />
-          تذكّرني
-        </label>
-      </div>
-
       {/* API Error */}
       {loginMutation.isError && (
         <p role="alert" className="text-sm text-red-600">
@@ -135,22 +114,6 @@ function LoginForm() {
         className="flex h-[50px] items-center justify-center rounded-xl bg-orange px-4 text-sm font-bold text-white transition hover:bg-orange/90 disabled:cursor-not-allowed disabled:opacity-60"
       >
         {loginMutation.isPending ? "جاري تسجيل الدخول..." : "تسجيل الدخول"}
-      </button>
-
-      {/* Divider */}
-      <div className="flex items-center gap-3">
-        <span className="h-px flex-1 bg-navy/20" />
-        <span className="text-xs text-gray-500">أو</span>
-        <span className="h-px flex-1 bg-navy/20" />
-      </div>
-
-      {/* Google */}
-      <button
-        type="button"
-        disabled
-        className="flex h-[46px] items-center justify-center gap-2 rounded-xl border border-navy/25 bg-white text-sm font-bold text-navy opacity-70"
-      >
-        المتابعة بحساب Google
       </button>
     </form>
   );
