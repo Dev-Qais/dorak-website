@@ -1,17 +1,17 @@
 
-import { useEffect } from "react";
+import { useEffect, useState } from "react";
+
 import AppRouter from "./router/AppRouter";
+import Intro from "./features/intro/components/Intro";
+
 import useAuthStore from "./store/authStore";
 import axiosInstance from "./api/axiosInstance";
 import { refreshSession } from "./api/refreshApi";
 
-// Prevent duplicate initialization in React StrictMode.
 let authInitializationPromise = null;
 
 async function initializeAuth() {
-  if (authInitializationPromise) {
-    return authInitializationPromise;
-  }
+  if (authInitializationPromise) return authInitializationPromise;
 
   authInitializationPromise = (async () => {
     const {
@@ -25,7 +25,6 @@ async function initializeAuth() {
     try {
       if (!refreshToken) return;
 
-      // Refresh the session in the background.
       const tokens = await refreshSession(refreshToken);
 
       updateTokens({
@@ -34,19 +33,15 @@ async function initializeAuth() {
         expiresIn: tokens.expiresIn,
       });
 
-      // Fetch the latest user data.
       const { data: user } = await axiosInstance.get("/auth/me");
-
       setUser(user);
     } catch (error) {
       if (
         error.response?.status === 401 ||
         error.response?.status === 403
       ) {
-        // The session is definitively invalid.
         logout();
       } else {
-        // Keep the cached user during temporary server/network issues.
         const currentUser = useAuthStore.getState().user;
 
         useAuthStore.setState({
@@ -62,11 +57,23 @@ async function initializeAuth() {
 }
 
 function App() {
+  const [showIntro, setShowIntro] = useState(
+    () => sessionStorage.getItem("dorak-intro-seen") !== "true",
+  );
+
   useEffect(() => {
     initializeAuth();
   }, []);
 
-  return <AppRouter />;
+  return (
+    <>
+      {showIntro ? (
+        <Intro onFinish={() => setShowIntro(false)} />
+      ) : (
+        <AppRouter />
+      )}
+    </>
+  );
 }
 
 export default App;

@@ -8,6 +8,7 @@ import CatalogPage from "../features/catalog/pages/CatalogPage";
 
 import ProtectedRoute from "./ProtectedRoute";
 import GuestRoute from "./GuestRoute";
+import OrdersPage from "../features/account/pages/OrdersPage";
 
 function AppRouter() {
   return (
@@ -24,6 +25,7 @@ function AppRouter() {
         {/* Authenticated-only routes */}
         <Route element={<ProtectedRoute />}>
           <Route path="/account" element={<AccountPage />} />
+          <Route path="/account/orders" element={<OrdersPage />} />
         </Route>
       </Route>
     </Routes>

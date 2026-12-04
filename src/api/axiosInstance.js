@@ -3,8 +3,7 @@ import axios from "axios";
 import useAuthStore from "../store/authStore";
 import { refreshSession } from "./refreshApi";
 
-const BASE_URL =
-  import.meta.env.VITE_API_BASE_URL || "/api/v1";
+const BASE_URL = "https://dorakapi-production.up.railway.app/api/v1";
 
 const axiosInstance = axios.create({
   baseURL: BASE_URL,
