@@ -16,17 +16,24 @@ function ProductCard({ product }) {
 
   const isBundle = product.type === "bundle";
   const isAvailable = product.available;
+
   const productUrl = `/catalog/${encodeURIComponent(
     product.slug || product.id,
   )}`;
 
-  const bundleImages = Array.from({ length: 3 }, (_, index) =>
-    product.bundleImages?.[index] || product.cover || null,
+  const bundleImages = Array.from(
+    { length: 3 },
+    (_, index) =>
+      product.bundleImages?.[index] ||
+      product.games?.[index]?.cover ||
+      product.cover ||
+      null,
   );
+
   const bundleImageClasses = [
-    "relative z-10 h-[126px] w-[86px] rotate-3 group-hover:-translate-y-2.5",
-    "relative z-20 h-[142px] w-[98px] group-hover:-translate-y-3",
-    "relative z-10 h-[126px] w-[86px] -rotate-3 group-hover:-translate-y-2.5",
+    "relative z-10 h-[140px] w-[96px] rotate-[-5deg] group-hover:-translate-y-2",
+    "relative z-30 h-[160px] w-[112px] group-hover:-translate-y-3",
+    "relative z-10 h-[140px] w-[96px] rotate-[5deg] group-hover:-translate-y-2",
   ];
 
   const gamesSummary =
@@ -66,6 +73,7 @@ function ProductCard({ product }) {
       dir="rtl"
       className="group flex flex-col overflow-hidden rounded-[20px] border-[1.5px] border-[#121F3B] bg-white shadow-[3px_3px_0_#121F3B] transition-transform duration-200 hover:-translate-y-1"
     >
+      {/* Product Image */}
       <Link
         to={productUrl}
         aria-label={`تفاصيل ${product.name}`}
@@ -81,27 +89,39 @@ function ProductCard({ product }) {
         />
 
         {isBundle ? (
-          <div className="relative z-10 flex items-center justify-center">
-            {bundleImages.map((src, index) =>
-              renderProductImage(
-                src,
-                `${bundleImageClasses[index]} ${
-                  index === 1 ? "" : "-mx-1"
-                }`,
-                product.games?.[index]?.name || product.name,
-              ),
+          <div className="relative z-10 flex h-full w-full items-center justify-center">
+            {/* Right image */}
+            {renderProductImage(
+              bundleImages[0],
+              `${bundleImageClasses[0]} -mr-2`,
+              product.games?.[0]?.name || product.name,
+            )}
+
+            {/* Center image - Front */}
+            {renderProductImage(
+              bundleImages[1],
+              `${bundleImageClasses[1]} -mx-5`,
+              product.games?.[1]?.name || product.name,
+            )}
+
+            {/* Left image */}
+            {renderProductImage(
+              bundleImages[2],
+              `${bundleImageClasses[2]} -ml-2`,
+              product.games?.[2]?.name || product.name,
             )}
           </div>
         ) : (
           renderProductImage(
             product.cover,
-            "relative z-10 h-[145px] w-[132px] group-hover:-translate-y-2.5",
+            "relative z-10 h-[160px] w-[138px] group-hover:-translate-y-2.5",
             product.name,
           )
         )}
 
+        {/* Category Badge */}
         <span
-          className={`absolute top-3 start-3 z-20 inline-flex items-center gap-1 rounded-full border border-[#121F3B] px-2.5 py-1 text-[11px] font-bold shadow-[-2px_2px_0_#121F3B] ${
+          className={`absolute top-3 start-3 z-40 inline-flex items-center gap-1 rounded-full border border-[#121F3B] px-2.5 py-1 text-[11px] font-bold shadow-[-2px_2px_0_#121F3B] ${
             !isAvailable
               ? "bg-[#47546A] text-white"
               : isBundle
@@ -128,7 +148,9 @@ function ProductCard({ product }) {
         </span>
       </Link>
 
+      {/* Product Details */}
       <div className="flex flex-1 flex-col p-4">
+        {/* Name + Rental Price */}
         <div className="flex items-start justify-between gap-2">
           <h3 className="line-clamp-1 text-[16px] font-bold text-[#121F3B]">
             <Link to={productUrl} className="hover:text-[#F47929]">
@@ -139,11 +161,14 @@ function ProductCard({ product }) {
           <div className="shrink-0 text-end">
             {isAvailable ? (
               <>
-                <span className="text-[15px] font-extrabold text-[#F47929]">
-                  {product.rentalPrice.toLocaleString("en-US")}
+                <span className="text-[15px] font-extrabold text-[#121F3B]">
+                  {Number(product.rentalPrice || 0).toLocaleString("en-US")}
                 </span>
                 <span className="me-1 text-[11px] font-semibold text-[#64748B]">
-                  ل.س/أسبوع
+                  ل.س
+                </span>
+                <span className="block text-[10px] font-semibold text-[#64748B]">
+                  / أسبوع
                 </span>
               </>
             ) : (
@@ -154,50 +179,67 @@ function ProductCard({ product }) {
           </div>
         </div>
 
+        {/* Description */}
         <p className="mt-1.5 line-clamp-1 min-h-[18px] text-xs font-medium text-[#64748B]">
           {gamesSummary}
         </p>
 
-        <div className="mt-3 flex flex-wrap items-center gap-2 text-[11px] font-bold text-[#47546A]">
-          <span className="inline-flex items-center gap-1 rounded-lg bg-[#F8FAFC] px-2 py-1">
-            <Clock size={13} weight="bold" className="text-[#F47929]" />
-            <span>{product.playTime} د</span>
-          </span>
-
-          <span className="inline-flex items-center gap-1 rounded-lg bg-[#F8FAFC] px-2 py-1">
-            <Users size={13} weight="bold" className="text-[#F47929]" />
-            <span>
-              {product.playersMin === product.playersMax
-                ? `${product.playersMin} لاعبين`
-                : `${product.playersMin}-${product.playersMax}`}
-            </span>
-          </span>
-
-          <span className="inline-flex items-center gap-1 rounded-lg bg-[#F8FAFC] px-2 py-1">
-            <User size={13} weight="bold" className="text-[#F47929]" />
-            <span>+{product.ageMin}</span>
-          </span>
-        </div>
-
-        <div className="mt-3">
-          {!isAvailable ? (
-            <div className="flex items-center justify-center rounded-xl bg-[#F1F5F9] px-3 py-1.5 text-xs font-bold text-[#47546A]">
-              بدائل بنفس الجو
-            </div>
-          ) : isBundle ? (
-            <div className="flex items-center justify-center gap-1.5 rounded-xl bg-[#FFF2EB] px-3 py-1.5 text-xs font-bold text-[#C2410C]">
-              <Sparkle size={13} weight="bold" />
-              <span>تملكها بعد التجربة</span>
-            </div>
-          ) : (
-            <div className="flex items-center justify-center rounded-xl bg-[#F5F3FF] px-3 py-1.5 text-xs font-bold text-[#6D28D9]">
+        {/* Features + Offer Badge in One Row */}
+        <div className="mt-3 flex items-center justify-between gap-2">
+          <div className="flex min-w-0 items-center gap-2 whitespace-nowrap text-[10px] font-bold text-[#47546A]">
+            <span className="inline-flex items-center gap-0.5">
+              <Users size={12} weight="bold" />
               <span>
-                شراء: {product.purchasePrice.toLocaleString("en-US")} ل.س
+                {product.playersMin === product.playersMax
+                  ? product.playersMin
+                  : `${product.playersMin}-${product.playersMax}`}
               </span>
+            </span>
+
+            <span className="inline-flex items-center gap-0.5">
+              <Clock size={12} weight="bold" />
+              <span>{product.playTime} د</span>
+            </span>
+
+            <span className="inline-flex items-center gap-0.5">
+              <User size={12} weight="bold" />
+              <span>+{product.ageMin}</span>
+            </span>
+          </div>
+
+          {/* Offer / Purchase Badge */}
+          {isAvailable && (
+            <div
+              className={`shrink-0 rounded-lg px-2 py-1 text-[10px] font-bold ${
+                isBundle
+                  ? "bg-[#FFF2EB] text-[#C2410C]"
+                  : "border border-[#6D4092] bg-[#F5F3FF] text-[#6D28D9]"
+              }`}
+            >
+              {isBundle ? (
+                <span className="inline-flex items-center gap-1">
+                  <Sparkle size={11} weight="bold" />
+                  امتلكها بعد التجربة
+                </span>
+              ) : (
+                <span>
+                  شراء:{" "}
+                  {Number(product.purchasePrice || 0).toLocaleString("en-US")}{" "}
+                  ل.س
+                </span>
+              )}
             </div>
           )}
         </div>
 
+        {/* Unavailable State */}
+        {!isAvailable && (
+          <div className="mt-2 flex items-center justify-center rounded-xl bg-[#F1F5F9] px-3 py-1.5 text-xs font-bold text-[#47546A]">
+            بدائل بنفس الجو
+          </div>
+        )}
+
+        {/* Action Button */}
         <Link
           to={productUrl}
           className={`mt-3.5 flex w-full items-center justify-center gap-2 rounded-xl border-[1.5px] border-[#121F3B] py-2.5 text-sm font-bold shadow-[-2px_2px_0_#121F3B] transition-all active:translate-y-0.5 ${
@@ -206,9 +248,7 @@ function ProductCard({ product }) {
               : "bg-white text-[#121F3B] hover:bg-[#F8FAFC]"
           }`}
         >
-          <span>
-            {isAvailable ? "التفاصيل والحجز" : "استعرض بدائل مشابهة"}
-          </span>
+          <span>{isAvailable ? "التفاصيل والحجز" : "استعرض بدائل مشابهة"}</span>
           <ArrowLeft size={16} weight="bold" />
         </Link>
       </div>

@@ -2,23 +2,108 @@ import { useState } from "react";
 import { ChevronDown, ChevronUp } from "lucide-react";
 
 const PRODUCT_TYPES = [
-  { id: "all", label: "الكل", countKey: "all", hashColor: "text-[#F47929]" },
-  { id: "bundle", label: "باقات 3 ألعاب", countKey: "bundle", hashColor: "text-[#F59E0B]" },
-  { id: "strategy", label: "ألعاب استراتيجية", countKey: "strategy", hashColor: "text-[#8B5CF6]" },
+  { id: "all", label: "الكل", countKey: "all", color: "text-orange" },
+  {
+    id: "bundle",
+    label: "باقات 3 ألعاب",
+    countKey: "bundle",
+    color: "text-yellow",
+  },
+  {
+    id: "strategy",
+    label: "ألعاب استراتيجية",
+    countKey: "strategy",
+    color: "text-purple",
+  },
 ];
 
 const PLAYER_OPTIONS = [
-  { id: "3-4", label: "3–4 لاعبين" },
   { id: "5+", label: "+5 لاعبين" },
+  { id: "3-4", label: "3-4 لاعبين" },
   { id: "2", label: "2 لاعبين" },
 ];
 
 const AGE_OPTIONS = [
-  { id: 6, label: "+6" },
-  { id: 8, label: "+8" },
-  { id: 10, label: "+10" },
   { id: 12, label: "+12" },
+  { id: 10, label: "+10" },
+  { id: 8, label: "+8" },
+  { id: 6, label: "+6" },
 ];
+
+function SectionHeader({ title, isOpen, onToggle }) {
+  return (
+    <button
+      type="button"
+      onClick={onToggle}
+      aria-expanded={isOpen}
+      className="flex w-full items-center justify-between"
+    >
+      <span className="text-sm font-bold leading-[22px] text-navy">
+        {title}
+      </span>
+
+      {isOpen ? (
+        <ChevronUp size={17} strokeWidth={2} className="text-navy" />
+      ) : (
+        <ChevronDown size={17} strokeWidth={2} className="text-navy" />
+      )}
+    </button>
+  );
+}
+
+function FilterOption({ label, count, selected, onClick, color }) {
+  return (
+    <button
+      type="button"
+      onClick={onClick}
+      className={`flex h-10 w-full items-center justify-between rounded-[10px] px-3.5 transition-all ${
+        selected
+          ? "border-[1.5px] border-navy bg-white font-bold text-navy shadow-[-2px_3px_0_#121f3b]"
+          : "border border-transparent text-gray-600 hover:bg-cream"
+      }`}
+    >
+      <span className="flex items-center gap-1.5 text-sm">
+        {color && <span className={`font-bold ${color}`}>#</span>}
+        <span className="font-bold">{label}</span>
+      </span>
+
+      {typeof count === "number" && (
+        <span
+          className={`text-xs ${
+            selected ? "font-bold text-navy" : "text-gray-600"
+          }`}
+        >
+          {count}
+        </span>
+      )}
+    </button>
+  );
+}
+
+function FilterChips({ options, value, onChange }) {
+  return (
+    <div className="flex w-full flex-wrap justify-start gap-2">
+      {options.map((option) => {
+        const selected = value === option.id;
+
+        return (
+          <button
+            key={option.id}
+            type="button"
+            onClick={() => onChange(selected ? null : option.id)}
+            className={`flex h-9 items-center justify-center rounded-[10px] border px-3 text-xs transition-all ${
+              selected
+                ? "border-navy bg-cream font-bold text-navy shadow-[-2px_2px_0_#121f3b]"
+                : "border-border-warm bg-white text-navy hover:bg-cream"
+            }`}
+          >
+            {option.label}
+          </button>
+        );
+      })}
+    </div>
+  );
+}
 
 function CatalogFilters({
   filters,
@@ -48,268 +133,135 @@ function CatalogFilters({
     }));
   }
 
+  function renderSectionHeader(title, sectionKey) {
+    return (
+      <SectionHeader
+        title={title}
+        sectionKey={sectionKey}
+        isOpen={openSections[sectionKey]}
+        onToggle={() => toggleSection(sectionKey)}
+      />
+    );
+  }
+
   return (
     <aside
       dir="rtl"
       aria-label="تصفية المنتجات"
-      className="w-full rounded-[20px] border-[1.5px] border-[#121F3B] bg-white p-4"
+      className="flex w-full flex-col gap-[18px] rounded-2xl border-[1.5px] border-navy bg-page p-5"
     >
-      {/* 1. بطاقة متاح الآن فقط */}
-      <div className="flex items-center justify-between rounded-xl border border-[#F2E3D9] bg-[#FFF8F4] px-4 py-3">
-        <span className="text-[15px] font-bold text-[#121F3B]">
-          متاح الآن فقط
-        </span>
-
+      {/* Availability */}
+      <div className="flex w-full items-center justify-between rounded-xl border border-border-warm bg-page px-3.5 py-3">
+        <span className="text-sm font-bold text-navy">متاح الآن فقط</span>
         <button
           type="button"
           role="switch"
           aria-checked={filters.availableOnly}
           aria-label="متاح الآن فقط"
           onClick={() => updateFilter("availableOnly", !filters.availableOnly)}
-          className={`relative inline-flex h-[24px] w-[44px] shrink-0 cursor-pointer items-center rounded-full border-[1.5px] border-[#121F3B] transition-colors duration-200 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#F47929] ${
-            filters.availableOnly ? "bg-[#F47929]" : "bg-[#E5D4C8]"
+          className={`relative inline-flex h-6 w-11 shrink-0 items-center rounded-full border transition-colors ${
+            filters.availableOnly
+              ? "border-orange bg-orange"
+              : "border-border-warm bg-[#e5d4c8]"
           }`}
         >
           <span
-            className={`pointer-events-none block size-[17px] rounded-full bg-white shadow-xs transition-transform duration-200 ${
+            className={`size-[17px] rounded-full bg-white shadow-sm transition-transform ${
               filters.availableOnly ? "translate-x-0" : "-translate-x-[21px]"
             }`}
           />
         </button>
       </div>
 
-      {/* 2. قسم نوع المنتج */}
-      <div className="mt-4">
-        <button
-          type="button"
-          onClick={() => toggleSection("productType")}
-          aria-expanded={openSections.productType}
-          className="flex w-full items-center justify-between py-1 text-start"
-        >
-          <span className="text-[15px] font-bold text-[#121F3B]">
-            نوع المنتج
-          </span>
-          {openSections.productType ? (
-            <ChevronUp size={18} className="text-[#121F3B]" />
-          ) : (
-            <ChevronDown size={18} className="text-[#121F3B]" />
-          )}
-        </button>
+      {/* Product Type */}
+      <section className="flex flex-col gap-1.5">
+        {renderSectionHeader("نوع المنتج", "productType")}
 
         {openSections.productType && (
-          <ul className="mt-2.5 space-y-1.5">
-            {PRODUCT_TYPES.map((item) => {
-              const isSelected = filters.productType === item.id;
-              const itemCount = counts[item.countKey];
-
-              return (
-                <li key={item.id}>
-                  <button
-                    type="button"
-                    onClick={() => updateFilter("productType", item.id)}
-                    className={`flex w-full items-center justify-between rounded-xl px-3.5 py-2.5 text-sm transition-all ${
-                      isSelected
-                        ? "border-[1.5px] border-[#121F3B] bg-white font-bold text-[#121F3B] shadow-[-2px_3px_0_#121F3B]"
-                        : "border border-transparent font-semibold text-[#47546A] hover:bg-[#FFF8F4]"
-                    }`}
-                  >
-                    <span className="flex items-center gap-2">
-                      <span className={`font-bold ${item.hashColor}`}>#</span>
-                      <span>{item.label}</span>
-                    </span>
-
-                    {typeof itemCount === "number" && (
-                      <span
-                        className={`text-xs ${
-                          isSelected
-                            ? "font-bold text-[#121F3B]"
-                            : "font-semibold text-[#94A3B8]"
-                        }`}
-                      >
-                        {itemCount}
-                      </span>
-                    )}
-                  </button>
-                </li>
-              );
-            })}
-          </ul>
+          <div className="flex flex-col">
+            {PRODUCT_TYPES.map((item) => (
+              <FilterOption
+                key={item.id}
+                label={item.label}
+                count={counts[item.countKey]}
+                selected={filters.productType === item.id}
+                color={item.color}
+                onClick={() => updateFilter("productType", item.id)}
+              />
+            ))}
+          </div>
         )}
-      </div>
+      </section>
 
-      <hr className="my-4 border-[#EFE6E0]" />
+      <div className="h-px w-full bg-border-warm" />
 
-      {/* 3. قسم التصنيفات (ديناميكي من GET /categories) */}
-      <div>
-        <button
-          type="button"
-          onClick={() => toggleSection("category")}
-          aria-expanded={openSections.category}
-          className="flex w-full items-center justify-between py-1 text-start"
-        >
-          <span className="text-[15px] font-bold text-[#121F3B]">
-            التصنيفات
-          </span>
-          {openSections.category ? (
-            <ChevronUp size={18} className="text-[#121F3B]" />
-          ) : (
-            <ChevronDown size={18} className="text-[#121F3B]" />
-          )}
-        </button>
+      {/* Categories */}
+      <section className="flex flex-col gap-1.5">
+        {renderSectionHeader("التصنيفات", "category")}
 
         {openSections.category && (
-          <ul className="mt-2.5 space-y-1.5">
+          <div className="flex flex-col">
             {isLoadingCategories ? (
               Array.from({ length: 4 }).map((_, index) => (
-                <li
+                <div
                   key={index}
-                  className="h-9 animate-pulse rounded-xl bg-[#FFF8F4]"
+                  className="h-10 animate-pulse rounded-xl bg-cream"
                 />
               ))
             ) : categories.length === 0 ? (
-              <li className="px-3 py-2 text-xs text-[#94A3B8]">
+              <p className="px-3 py-3 text-xs text-gray-600">
                 لا توجد تصنيفات متاحة حالياً
-              </li>
+              </p>
             ) : (
-              categories.map((cat) => {
-                const isSelected = filters.categoryId === cat.id;
-                const catCount = counts.byCategory?.[cat.id];
-
-                return (
-                  <li key={cat.id}>
-                    <button
-                      type="button"
-                      onClick={() =>
-                        updateFilter("categoryId", isSelected ? null : cat.id)
-                      }
-                      className={`flex w-full items-center justify-between rounded-xl px-3.5 py-2.5 text-sm transition-all ${
-                        isSelected
-                          ? "border-[1.5px] border-[#121F3B] bg-white font-bold text-[#121F3B] shadow-[-2px_3px_0_#121F3B]"
-                          : "border border-transparent font-semibold text-[#47546A] hover:bg-[#FFF8F4]"
-                      }`}
-                    >
-                      <span className="flex items-center gap-2">
-                        <span
-                          className={`font-bold ${
-                            isSelected ? "text-[#F47929]" : "text-[#94A3B8]"
-                          }`}
-                        >
-                          #
-                        </span>
-                        <span>{cat.name}</span>
-                      </span>
-
-                      {typeof catCount === "number" && (
-                        <span
-                          className={`text-xs ${
-                            isSelected
-                              ? "font-bold text-[#121F3B]"
-                              : "font-semibold text-[#94A3B8]"
-                          }`}
-                        >
-                          {catCount}
-                        </span>
-                      )}
-                    </button>
-                  </li>
-                );
-              })
+              categories.map((cat) => (
+                <FilterOption
+                  key={cat.id}
+                  label={cat.name}
+                  count={counts.byCategory?.[cat.id]}
+                  selected={filters.categoryId === cat.id}
+                  onClick={() =>
+                    updateFilter(
+                      "categoryId",
+                      filters.categoryId === cat.id ? null : cat.id,
+                    )
+                  }
+                  color="text-gray-600"
+                />
+              ))
             )}
-          </ul>
+          </div>
         )}
-      </div>
+      </section>
 
-      <hr className="my-4 border-[#EFE6E0]" />
+      <div className="h-px w-full bg-border-warm" />
 
-      {/* 4. قسم عدد اللاعبين */}
-      <div>
-        <button
-          type="button"
-          onClick={() => toggleSection("players")}
-          aria-expanded={openSections.players}
-          className="flex w-full items-center justify-between py-1 text-start"
-        >
-          <span className="text-[15px] font-bold text-[#121F3B]">
-            عدد اللاعبين
-          </span>
-          {openSections.players ? (
-            <ChevronUp size={18} className="text-[#121F3B]" />
-          ) : (
-            <ChevronDown size={18} className="text-[#121F3B]" />
-          )}
-        </button>
+      {/* Players */}
+      <section className="flex flex-col gap-2.5">
+        {renderSectionHeader("عدد اللاعبين", "players")}
 
         {openSections.players && (
-          <div className="mt-3 flex flex-wrap gap-2">
-            {PLAYER_OPTIONS.map((option) => {
-              const isSelected = filters.players === option.id;
-
-              return (
-                <button
-                  key={option.id}
-                  type="button"
-                  onClick={() =>
-                    updateFilter("players", isSelected ? null : option.id)
-                  }
-                  className={`rounded-xl px-3.5 py-2 text-xs font-bold text-[#121F3B] transition-all ${
-                    isSelected
-                      ? "border-[1.5px] border-[#121F3B] bg-[#FFF2EB] shadow-[-2px_2px_0_#121F3B]"
-                      : "border border-[#EAE0D8] bg-white hover:border-[#121F3B]/40 hover:bg-[#FFF8F4]"
-                  }`}
-                >
-                  {option.label}
-                </button>
-              );
-            })}
-          </div>
+          <FilterChips
+            options={PLAYER_OPTIONS}
+            value={filters.players}
+            onChange={(value) => updateFilter("players", value)}
+          />
         )}
-      </div>
+      </section>
 
-      <hr className="my-4 border-[#EFE6E0]" />
+      <div className="h-px w-full bg-border-warm" />
 
-      {/* 5. قسم العمر المناسب */}
-      <div>
-        <button
-          type="button"
-          onClick={() => toggleSection("age")}
-          aria-expanded={openSections.age}
-          className="flex w-full items-center justify-between py-1 text-start"
-        >
-          <span className="text-[15px] font-bold text-[#121F3B]">
-            العمر المناسب
-          </span>
-          {openSections.age ? (
-            <ChevronUp size={18} className="text-[#121F3B]" />
-          ) : (
-            <ChevronDown size={18} className="text-[#121F3B]" />
-          )}
-        </button>
+      {/* Age */}
+      <section className="flex flex-col gap-2.5">
+        {renderSectionHeader("العمر المناسب", "age")}
 
         {openSections.age && (
-          <div className="mt-3 flex flex-wrap gap-2">
-            {AGE_OPTIONS.map((option) => {
-              const isSelected = filters.age === option.id;
-
-              return (
-                <button
-                  key={option.id}
-                  type="button"
-                  onClick={() =>
-                    updateFilter("age", isSelected ? null : option.id)
-                  }
-                  className={`rounded-xl px-3.5 py-2 text-xs font-bold text-[#121F3B] transition-all ${
-                    isSelected
-                      ? "border-[1.5px] border-[#121F3B] bg-[#FFF2EB] shadow-[-2px_2px_0_#121F3B]"
-                      : "border border-[#EAE0D8] bg-white hover:border-[#121F3B]/40 hover:bg-[#FFF8F4]"
-                  }`}
-                >
-                  {option.label}
-                </button>
-              );
-            })}
-          </div>
+          <FilterChips
+            options={AGE_OPTIONS}
+            value={filters.age}
+            onChange={(value) => updateFilter("age", value)}
+          />
         )}
-      </div>
+      </section>
     </aside>
   );
 }
