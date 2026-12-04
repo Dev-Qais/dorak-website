@@ -1,4 +1,4 @@
-import { Link } from "react-router-dom";
+import { Link, useLocation, useNavigate } from "react-router-dom";
 import {
   ArrowLeft,
   Minus,
@@ -7,6 +7,7 @@ import {
   Trash,
 } from "@phosphor-icons/react";
 import useCartStore from "../../../store/cartStore";
+import useAuthStore from "../../../store/authStore";
 
 function formatPrice(value) {
   return Number(value || 0).toLocaleString("en-US");
@@ -18,6 +19,10 @@ function CartPage() {
   const updateWeeks = useCartStore((state) => state.updateWeeks);
   const updateQuantity = useCartStore((state) => state.updateQuantity);
   const clearCart = useCartStore((state) => state.clearCart);
+
+  const isAuthenticated = useAuthStore((state) => state.isAuthenticated);
+  const navigate = useNavigate();
+  const location = useLocation();
 
   const subtotal = items.reduce((total, item) => {
     const units = item.mode === "buy" ? item.quantity || 1 : item.weeks;
@@ -206,10 +211,29 @@ function CartPage() {
             <p className="mt-3 text-xs leading-relaxed text-[#64748B]">
               رسوم التوصيل تُحدد حسب المحافظة وتُضاف عند تأكيد الطلب.
             </p>
+
+            {isAuthenticated ? (
+              <Link
+                to="/checkout"
+                className="mt-5 flex w-full items-center justify-center gap-2 rounded-xl border-[1.5px] border-[#121F3B] bg-[#F47929] py-3 text-sm font-bold text-white shadow-[-2px_2px_0_#121F3B] transition-colors hover:bg-[#e06819]"
+              >
+                <span>متابعة إلى إتمام الطلب</span>
+                <ArrowLeft size={17} weight="bold" />
+              </Link>
+            ) : (
+              <button
+                type="button"
+                onClick={() => navigate("/login", { state: { from: location } })}
+                className="mt-5 flex w-full items-center justify-center gap-2 rounded-xl border-[1.5px] border-[#121F3B] bg-[#121F3B] py-3 text-sm font-bold text-white shadow-[-2px_2px_0_#121F3B] transition-colors hover:bg-[#1c2e54]"
+              >
+                <span>سجّل الدخول لإتمام الطلب</span>
+                <ArrowLeft size={17} weight="bold" />
+              </button>
+            )}
             <button
               type="button"
               onClick={clearCart}
-              className="mt-5 w-full rounded-xl border border-[#121F3B]/25 bg-[#FFF8F4] py-2.5 text-sm font-bold text-[#47546A] transition-colors hover:border-red-300 hover:text-red-600"
+              className="mt-3 w-full rounded-xl border border-[#121F3B]/25 bg-[#FFF8F4] py-2.5 text-sm font-bold text-[#47546A] transition-colors hover:border-red-300 hover:text-red-600"
             >
               إفراغ السلة
             </button>

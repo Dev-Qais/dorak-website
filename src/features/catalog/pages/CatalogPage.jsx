@@ -286,13 +286,11 @@ function CatalogPage() {
               <ProductSection
                 title="باقات الـ 3 ألعاب"
                 products={bundleProducts}
-                accentColor="#F47929"
               />
 
               <ProductSection
                 title="ألعاب استراتيجية"
                 products={strategyProducts}
-                accentColor="#8B5CF6"
               />
             </div>
           )}

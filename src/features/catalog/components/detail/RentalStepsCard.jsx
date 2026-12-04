@@ -1,44 +1,51 @@
-import { Link } from "react-router-dom";
-import { ArrowLeft } from "@phosphor-icons/react";
+import { WhatsappLogo } from "@phosphor-icons/react";
 
 const STEPS = [
-  "اختر اللعبة أو الباقة وحدّد مدة الإيجار.",
-  "نوصّلها لباب بيتك والدفع عند الاستلام.",
-  "العب على راحتك طوال المدة المحجوزة.",
-  "نستلمها منك، أو تتملّكها بسعر الشراء.",
+  "اطلب الباقة: تأكيد سريع وتوصيل لباب بيتك.",
+  "العب لأسبوع كامل: مع كود QR لشرح القواعد بدقيقة.",
+  "رجّعها أو تملّكها: بدّلها بباقة جديدة أو اشترِ ما أعجبك.",
 ];
 
+/** بوكس "كيف يعمل الإيجار الأسبوعي؟" أسفل بطاقة الحجز. */
 function RentalStepsCard() {
   return (
     <section
       dir="rtl"
-      className="rounded-[20px] border-[1.5px] border-[#121F3B] bg-[#FFF8F4] p-4 shadow-[3px_3px_0_#121F3B] sm:p-5"
+      className="rounded-[20px] border-[1.5px] border-[#EAD7C9] bg-[#FFF9F5] p-4 sm:p-5"
     >
       <h2 className="text-[15px] font-extrabold text-[#121F3B]">
         كيف يعمل الإيجار الأسبوعي؟
       </h2>
 
-      <ol className="mt-3 space-y-2.5">
+      <ol className="mt-3 space-y-3">
         {STEPS.map((step, index) => (
           <li key={step} className="flex items-start gap-3">
-            <span className="flex size-6 shrink-0 items-center justify-center rounded-lg border border-[#121F3B] bg-white font-english text-[11px] font-bold text-[#121F3B]">
+            <span className="flex size-6 shrink-0 items-center justify-center rounded-full border-[1.5px] border-[#F47929] bg-transparent text-[11px] font-bold text-[#F47929]">
               {index + 1}
             </span>
 
-            <span className="text-xs font-semibold leading-relaxed text-[#47546A]">
+            <span className="text-xs font-semibold leading-relaxed text-[#475569]">
               {step}
             </span>
           </li>
         ))}
       </ol>
 
-      <Link
-        to="/catalog"
-        className="mt-4 inline-flex w-full items-center justify-center gap-2 rounded-xl border-[1.5px] border-[#121F3B] bg-white py-2.5 text-xs font-bold text-[#121F3B] shadow-[-2px_2px_0_#121F3B] transition-colors hover:bg-[#FFF2EB]"
+      {/* خط رفيع متوسط البوكس */}
+      <span
+        aria-hidden="true"
+        className="mx-auto mt-4 block h-px w-1/2 bg-[#EAD7C9]"
+      />
+
+      <a
+        href="https://wa.me/"
+        target="_blank"
+        rel="noreferrer"
+        className="mt-3 flex items-center justify-center gap-2 text-xs font-bold text-[#475569] transition-colors hover:text-[#F47929]"
       >
-        <span>تصفّح باقات وألعاب أخرى</span>
-        <ArrowLeft size={15} weight="bold" />
-      </Link>
+        <WhatsappLogo size={16} weight="fill" className="text-[#F47929]" />
+        <span>محتار بالاختيار؟ اسألنا عبر واتساب</span>
+      </a>
     </section>
   );
 }
