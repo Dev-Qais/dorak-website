@@ -31,9 +31,9 @@ function ProductCard({ product }) {
   );
 
   const bundleImageClasses = [
-    "relative z-10 h-[140px] w-[96px] rotate-[-5deg] group-hover:-translate-y-2",
-    "relative z-30 h-[160px] w-[112px] group-hover:-translate-y-3",
-    "relative z-10 h-[140px] w-[96px] rotate-[5deg] group-hover:-translate-y-2",
+    "relative z-10 h-[152px] w-[155px] rotate-[4deg] group-hover:-translate-y-2 translate-y-5 ",
+    "relative z-30 h-[180px] w-[162px] group-hover:-translate-y-3 translate-y-5",
+    "relative z-10 h-[152px] w-[155px] -rotate-[4deg] group-hover:-translate-y-2 translate-y-5",
   ];
 
   const gamesSummary =
@@ -63,7 +63,7 @@ function ProductCard({ product }) {
         onError={() =>
           setFailedImages((previous) => ({ ...previous, [src]: true }))
         }
-        className={`shrink-0 rounded-lg border border-[#121F3B] bg-white object-cover shadow-[2px_2px_0_#121F3B] transition-transform duration-300 ease-out ${imageStyle} ${className}`}
+        className={`shrink-0 rounded-lg border border-[#121F3B] bg-white object-cover shadow-[2px_2px_0_#121F3B] transition-transform duration-500 ease-out ${imageStyle} ${className}`}
       />
     );
   }
@@ -114,7 +114,7 @@ function ProductCard({ product }) {
         ) : (
           renderProductImage(
             product.cover,
-            "relative z-10 h-[160px] w-[138px] group-hover:-translate-y-2.5",
+            "relative z-10  h-[200px] w-[180px] translate-y-8 object-contain group-hover:-translate-y-2.5",
             product.name,
           )
         )}
