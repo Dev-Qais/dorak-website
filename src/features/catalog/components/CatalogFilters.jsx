@@ -62,7 +62,6 @@ function CatalogFilters({
 
         <button
           type="button"
-          dir="ltr"
           role="switch"
           aria-checked={filters.availableOnly}
           aria-label="متاح الآن فقط"
@@ -73,7 +72,7 @@ function CatalogFilters({
         >
           <span
             className={`pointer-events-none block size-[17px] rounded-full bg-white shadow-xs transition-transform duration-200 ${
-              filters.availableOnly ? "translate-x-[21px]" : "translate-x-[2px]"
+              filters.availableOnly ? "translate-x-0" : "-translate-x-[21px]"
             }`}
           />
         </button>
@@ -85,7 +84,7 @@ function CatalogFilters({
           type="button"
           onClick={() => toggleSection("productType")}
           aria-expanded={openSections.productType}
-          className="flex w-full items-center justify-between py-1 text-right"
+          className="flex w-full items-center justify-between py-1 text-start"
         >
           <span className="text-[15px] font-bold text-[#121F3B]">
             نوع المنتج
@@ -146,7 +145,7 @@ function CatalogFilters({
           type="button"
           onClick={() => toggleSection("category")}
           aria-expanded={openSections.category}
-          className="flex w-full items-center justify-between py-1 text-right"
+          className="flex w-full items-center justify-between py-1 text-start"
         >
           <span className="text-[15px] font-bold text-[#121F3B]">
             التصنيفات
@@ -228,7 +227,7 @@ function CatalogFilters({
           type="button"
           onClick={() => toggleSection("players")}
           aria-expanded={openSections.players}
-          className="flex w-full items-center justify-between py-1 text-right"
+          className="flex w-full items-center justify-between py-1 text-start"
         >
           <span className="text-[15px] font-bold text-[#121F3B]">
             عدد اللاعبين
@@ -274,7 +273,7 @@ function CatalogFilters({
           type="button"
           onClick={() => toggleSection("age")}
           aria-expanded={openSections.age}
-          className="flex w-full items-center justify-between py-1 text-right"
+          className="flex w-full items-center justify-between py-1 text-start"
         >
           <span className="text-[15px] font-bold text-[#121F3B]">
             العمر المناسب

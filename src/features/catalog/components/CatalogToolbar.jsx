@@ -60,7 +60,7 @@ function CatalogToolbar({ shownCount, totalCount, sortBy, onSortChange }) {
         {isOpen && (
           <ul
             role="listbox"
-            className="absolute left-0 z-30 mt-2 w-48 overflow-hidden rounded-xl border-[1.5px] border-[#121F3B] bg-white py-1 shadow-[-3px_3px_0_#121F3B]"
+            className="absolute end-0 z-30 mt-2 w-48 overflow-hidden rounded-xl border-[1.5px] border-[#121F3B] bg-white py-1 shadow-[-3px_3px_0_#121F3B]"
           >
             {SORT_OPTIONS.map((option) => {
               const isSelected = option.id === sortBy;
@@ -75,7 +75,7 @@ function CatalogToolbar({ shownCount, totalCount, sortBy, onSortChange }) {
                       onSortChange?.(option.id);
                       setIsOpen(false);
                     }}
-                    className={`flex w-full items-center justify-between px-3.5 py-2.5 text-right text-xs transition-colors ${
+                    className={`flex w-full items-center justify-between px-3.5 py-2.5 text-start text-xs transition-colors ${
                       isSelected
                         ? "bg-[#FFF2EB] font-bold text-[#121F3B]"
                         : "font-semibold text-[#47546A] hover:bg-[#FFF8F4]"

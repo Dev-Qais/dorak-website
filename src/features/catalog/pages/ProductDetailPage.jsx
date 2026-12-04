@@ -1,4 +1,4 @@
-import { useEffect, useMemo } from "react";
+import { useEffect, useMemo, useState } from "react";
 import { Link, useParams } from "react-router-dom";
 import { AlertTriangle, RotateCcw } from "lucide-react";
 
@@ -17,6 +17,7 @@ const MAX_SIMILAR = 6;
 
 function ProductDetailPage() {
   const { slug } = useParams();
+  const [gameSelection, setGameSelection] = useState({ slug: null, index: 0 });
 
   const {
     data: product,
@@ -32,6 +33,23 @@ function ProductDetailPage() {
   useEffect(() => {
     window.scrollTo({ top: 0 });
   }, [slug]);
+
+  const activeGameIndex =
+    gameSelection.slug === slug
+      ? Math.min(
+          gameSelection.index,
+          Math.max(0, (product?.games?.length || 1) - 1),
+        )
+      : 0;
+  const selectedGame =
+    product?.type === "bundle" ? product.games?.[activeGameIndex] : null;
+  const aboutProduct = selectedGame
+    ? {
+        ...product,
+        name: selectedGame.name || product.name,
+        description: selectedGame.description || "",
+      }
+    : product;
 
   const galleryImages = useMemo(() => {
     if (!product) return [];
@@ -98,7 +116,7 @@ function ProductDetailPage() {
       </nav>
 
       {isLoading ? (
-        <div className="grid grid-cols-1 gap-6 lg:grid-cols-[340px_1fr]">
+        <div className="grid grid-cols-1 gap-6 lg:grid-cols-[1fr_340px]">
           <div className="h-[460px] animate-pulse rounded-[20px] border border-[#EFE6E0] bg-white" />
           <div className="h-[460px] animate-pulse rounded-[20px] border border-[#EFE6E0] bg-white" />
         </div>
@@ -144,25 +162,39 @@ function ProductDetailPage() {
         product && (
           <>
             <div className="grid grid-cols-1 items-start gap-6 lg:grid-cols-[340px_1fr]">
-              {/* العمود الأيمن: بطاقة الحجز */}
-              <div className="order-1 space-y-6">
+              <div className="space-y-6">
                 <ProductPurchasePanel product={product} />
                 <RentalStepsCard />
               </div>
 
-              {/* العمود الأيسر: المعرض وتفاصيل اللعبة */}
-              <div className="order-2 min-w-0 space-y-6">
+              <div className="min-w-0 space-y-6">
                 <ProductGallery
                   images={galleryImages}
                   name={product.name}
                   isAvailable={product.available}
+                  isBundle={product.type === "bundle"}
+                  games={product.games}
+                  activeGameIndex={activeGameIndex}
+                  onGameSelect={(index) =>
+                    setGameSelection({ slug, index })
+                  }
+                  fallbackImage={product.cover}
                 />
 
-                <ProductAbout product={product} />
+                <ProductAbout
+                  product={aboutProduct}
+                  title={
+                    selectedGame
+                      ? `عن لعبة ${selectedGame.name}`
+                      : `عن لعبة ${product.name}`
+                  }
+                />
 
                 <RulesVideoCard
-                  url={product.rulesVideoUrl}
-                  name={product.name}
+                  url={selectedGame?.rulesVideoUrl || product.rulesVideoUrl}
+                  name={selectedGame?.name || product.name}
+                  slug={product.slug || product.id}
+                  gameIndex={activeGameIndex}
                 />
 
                 {product.type === "bundle" && (

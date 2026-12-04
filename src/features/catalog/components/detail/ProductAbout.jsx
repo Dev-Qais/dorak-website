@@ -9,7 +9,7 @@ function Spec({ icon: Icon, children }) {
   );
 }
 
-function ProductAbout({ product }) {
+function ProductAbout({ product, title = `عن لعبة ${product.name}` }) {
   const playersLabel =
     product.playersMin === product.playersMax
       ? `${product.playersMin} لاعبين`
@@ -20,8 +20,8 @@ function ProductAbout({ product }) {
       dir="rtl"
       className="rounded-[20px] border-[1.5px] border-[#121F3B] bg-white p-4 shadow-[3px_3px_0_#121F3B] sm:p-5"
     >
-      <h2 className="text-[17px] font-extrabold text-[#121F3B]">
-        عن {product.name}
+      <h2 className="text-right text-[17px] font-extrabold text-[#121F3B]">
+        {title}
       </h2>
 
       {product.description && (
@@ -30,7 +30,7 @@ function ProductAbout({ product }) {
         </p>
       )}
 
-      <div className="mt-4 flex flex-wrap items-center gap-2">
+      <div className="mt-4 flex flex-wrap items-center justify-start gap-2 text-right">
         <Spec icon={Users}>{playersLabel}</Spec>
 
         {product.playTime > 0 && <Spec icon={Clock}>{product.playTime} دقيقة</Spec>}

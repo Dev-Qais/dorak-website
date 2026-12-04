@@ -7,6 +7,8 @@ import AccountPage from "../features/account/pages/AccountPage";
 import OrdersPage from "../features/account/pages/OrdersPage";
 import CatalogPage from "../features/catalog/pages/CatalogPage";
 import ProductDetailPage from "../features/catalog/pages/ProductDetailPage";
+import GameGuidePage from "../features/catalog/pages/GameGuidePage";
+import CartPage from "../features/cart/pages/CartPage";
 import CafesPage from "../features/cafes/pages/CafesPage";
 import NotFoundPage from "../features/misc/pages/NotFoundPage";
 
@@ -19,7 +21,9 @@ function AppRouter() {
       <Route element={<MainLayout />}>
         {/* Public routes */}
         <Route path="/" element={<HomePage />} />
+        <Route path="/cart" element={<CartPage />} />
         <Route path="/catalog" element={<CatalogPage />} />
+        <Route path="/catalog/:slug/guide" element={<GameGuidePage />} />
         <Route path="/catalog/:slug" element={<ProductDetailPage />} />
         <Route path="/cafes" element={<CafesPage />} />
 

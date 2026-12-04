@@ -120,7 +120,7 @@ function CatalogHero({ query = "", onSearch }) {
             aria-label="ابحث عن باقة أو لعبة"
             className="
               min-w-0 flex-1 bg-transparent
-              text-right text-sm text-[#121F3B]
+              text-start text-sm text-[#121F3B]
               outline-none placeholder:text-[#94A3B8]
               max-sm:text-xs
             "

@@ -20,7 +20,7 @@ function RentalStepsCard() {
 
       <ol className="mt-3 space-y-2.5">
         {STEPS.map((step, index) => (
-          <li key={step} className="flex items-start gap-2.5">
+          <li key={step} className="flex items-start gap-3">
             <span className="flex size-6 shrink-0 items-center justify-center rounded-lg border border-[#121F3B] bg-white font-english text-[11px] font-bold text-[#121F3B]">
               {index + 1}
             </span>

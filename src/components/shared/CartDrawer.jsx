@@ -31,7 +31,7 @@ function weeksLabel(weeks) {
   return weeks === 1 ? "أسبوع" : "أسابيع";
 }
 
-function CartItem({ item, onRemove, onUpdateWeeks }) {
+function CartItem({ item, onRemove, onUpdateWeeks, onUpdateQuantity }) {
   return (
     <article className="rounded-2xl border-2 border-navy bg-white p-3 shadow-[3px_3px_0_#121F3B] sm:p-4">
       <div className="flex items-start gap-3">
@@ -94,13 +94,38 @@ function CartItem({ item, onRemove, onUpdateWeeks }) {
 
       <div className="flex flex-wrap items-center justify-between gap-3">
         <strong className="text-sm font-black text-navy sm:text-base">
-          {formatPrice(item.price * item.weeks)} ل.س
+            {formatPrice(
+              item.price *
+                (item.mode === "buy" ? item.quantity || 1 : item.weeks),
+            )}{" "}
+            ل.س
         </strong>
 
         {item.mode === "buy" ? (
-          <span className="rounded-xl border-2 border-navy bg-[#F5F3FF] px-3 py-1.5 text-xs font-bold text-[#6D28D9]">
-            شراء مباشر
-          </span>
+          <div className="flex items-center gap-2 rounded-xl border-2 border-navy px-2 py-1">
+            <button
+              type="button"
+              onClick={() => onUpdateQuantity((item.quantity || 1) + 1)}
+              aria-label="زيادة الكمية"
+              className="flex size-6 items-center justify-center rounded-md text-navy transition-colors hover:bg-cream"
+            >
+              <Plus size={15} />
+            </button>
+
+            <span className="min-w-[58px] text-center text-xs font-bold text-navy">
+              الكمية: {item.quantity || 1}
+            </span>
+
+            <button
+              type="button"
+              onClick={() => onUpdateQuantity((item.quantity || 1) - 1)}
+              disabled={(item.quantity || 1) <= 1}
+              aria-label="تقليل الكمية"
+              className="flex size-6 items-center justify-center rounded-md text-navy transition-colors hover:bg-cream disabled:cursor-not-allowed disabled:opacity-30"
+            >
+              <Minus size={15} />
+            </button>
+          </div>
         ) : (
         <div
           dir="rtl"
@@ -139,6 +164,7 @@ function CartDrawer({ isOpen, onClose }) {
   const items = useCartStore((state) => state.items);
   const removeFromCart = useCartStore((state) => state.removeFromCart);
   const updateWeeks = useCartStore((state) => state.updateWeeks);
+  const updateQuantity = useCartStore((state) => state.updateQuantity);
   const clearCart = useCartStore((state) => state.clearCart);
 
   const isAuthenticated = useAuthStore((state) => state.isAuthenticated);
@@ -149,7 +175,9 @@ function CartDrawer({ isOpen, onClose }) {
   const cartCount = items.length;
 
   const subtotal = items.reduce(
-    (total, item) => total + item.price * item.weeks,
+    (total, item) =>
+      total +
+      item.price * (item.mode === "buy" ? item.quantity || 1 : item.weeks),
     0,
   );
 
@@ -161,10 +189,11 @@ function CartDrawer({ isOpen, onClose }) {
           item.englishName ? ` (${item.englishName})` : ""
         } — ${
           item.mode === "buy"
-            ? "شراء مباشر"
+            ? `شراء مباشر، الكمية ${item.quantity || 1}`
             : `${item.weeks} ${weeksLabel(item.weeks)}`
         } — ${formatPrice(
-          item.price * item.weeks,
+          item.price *
+            (item.mode === "buy" ? item.quantity || 1 : item.weeks),
         )} ل.س`,
     );
 
@@ -267,6 +296,9 @@ function CartDrawer({ isOpen, onClose }) {
                     item={item}
                     onRemove={() => removeFromCart(item.cartKey)}
                     onUpdateWeeks={(weeks) => updateWeeks(item.cartKey, weeks)}
+                    onUpdateQuantity={(quantity) =>
+                      updateQuantity(item.cartKey, quantity)
+                    }
                   />
                 ))
               ) : (

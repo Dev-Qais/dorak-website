@@ -43,6 +43,7 @@ export function toCartItem(product = {}, { mode = "rent", weeks = 1 } = {}) {
     image:
       product.image || product.cover || product.bundleImages?.[0] || null,
     price,
+    quantity: Math.max(1, Number(product.quantity) || 1),
     category: product.category || product.categoryName || "",
     description: product.description || "",
     items: bundleItems,
@@ -67,7 +68,18 @@ const useCartStore = create(
           );
 
           if (existingItem) {
-            if (cartItem.mode === "buy") return state;
+            if (cartItem.mode === "buy") {
+              return {
+                items: state.items.map((item) =>
+                  item.cartKey === cartItem.cartKey
+                    ? {
+                        ...item,
+                        quantity: (item.quantity || 1) + cartItem.quantity,
+                      }
+                    : item,
+                ),
+              };
+            }
 
             return {
               items: state.items.map((item) =>
@@ -95,6 +107,15 @@ const useCartStore = create(
           items: state.items.map((item) =>
             item.cartKey === cartKey
               ? { ...item, weeks: Math.max(1, weeks) }
+              : item,
+          ),
+        })),
+
+      updateQuantity: (cartKey, quantity) =>
+        set((state) => ({
+          items: state.items.map((item) =>
+            item.cartKey === cartKey && item.mode === "buy"
+              ? { ...item, quantity: Math.max(1, Number(quantity) || 1) }
               : item,
           ),
         })),
