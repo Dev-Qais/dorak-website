@@ -9,6 +9,8 @@ import CatalogPage from "../features/catalog/pages/CatalogPage";
 import ProductDetailPage from "../features/catalog/pages/ProductDetailPage";
 import GameGuidePage from "../features/catalog/pages/GameGuidePage";
 import CartPage from "../features/cart/pages/CartPage";
+import CheckoutPage from "../features/checkout/pages/CheckoutPage";
+import OrderConfirmationPage from "../features/checkout/pages/OrderConfirmationPage";
 import CafesPage from "../features/cafes/pages/CafesPage";
 import NotFoundPage from "../features/misc/pages/NotFoundPage";
 
@@ -34,6 +36,15 @@ function AppRouter() {
 
         {/* Authenticated-only routes */}
         <Route element={<ProtectedRoute />}>
+          <Route path="/checkout" element={<CheckoutPage />} />
+          <Route
+            path="/checkout/confirmation"
+            element={<OrderConfirmationPage />}
+          />
+          <Route
+            path="/checkout/confirmation/:orderId"
+            element={<OrderConfirmationPage />}
+          />
           <Route path="/account" element={<AccountPage />} />
           <Route path="/account/orders" element={<OrdersPage />} />
         </Route>

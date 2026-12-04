@@ -2,12 +2,12 @@ import { useEffect, useMemo, useState } from "react";
 import { Link, useParams } from "react-router-dom";
 import { AlertTriangle, RotateCcw } from "lucide-react";
 
-import ProductGallery from "../components/detail/ProductGallery";
+import GameShowcase from "../components/detail/GameShowcase";
 import ProductPurchasePanel from "../components/detail/ProductPurchasePanel";
 import RentalStepsCard from "../components/detail/RentalStepsCard";
 import ProductAbout from "../components/detail/ProductAbout";
 import RulesVideoCard from "../components/detail/RulesVideoCard";
-import PackageContents from "../components/detail/PackageContents";
+import BoxContents from "../components/detail/BoxContents";
 import ProductSection from "../components/ProductSection";
 
 import { useCatalogProduct } from "../../../hooks/catalog/useCatalogProduct";
@@ -15,9 +15,42 @@ import { useCatalogProducts } from "../../../hooks/catalog/useCatalogProducts";
 
 const MAX_SIMILAR = 6;
 
+/**
+ * عناصر شريط العرض في أعلى الصفحة:
+ * - الباقة: كل لعبة من ألعابها عنصر (اسم + وصف + صورة + فيديو قواعدها).
+ * - اللعبة المفردة: عنصر واحد لكل صورة من صور المنتج، بوصف المنتج نفسه.
+ */
+function buildShowcaseEntries(product) {
+  if (!product) return [];
+
+  if (product.type === "bundle" && product.games?.length) {
+    return product.games.map((game, index) => ({
+      key: `game-${game.slot ?? index}`,
+      label: game.name || `لعبة ${index + 1}`,
+      name: game.name || product.name,
+      description: game.description || "",
+      image: game.image || product.cover || null,
+      rulesVideoUrl: game.rulesVideoUrl || product.rulesVideoUrl || "",
+    }));
+  }
+
+  const images = product.images?.length
+    ? product.images
+    : [product.cover || null];
+
+  return images.map((image, index) => ({
+    key: `image-${index}`,
+    label: product.name,
+    name: product.name,
+    description: product.description || "",
+    image,
+    rulesVideoUrl: product.rulesVideoUrl || "",
+  }));
+}
+
 function ProductDetailPage() {
   const { slug } = useParams();
-  const [gameSelection, setGameSelection] = useState({ slug: null, index: 0 });
+  const [selection, setSelection] = useState({ slug: null, index: 0 });
 
   const {
     data: product,
@@ -34,32 +67,19 @@ function ProductDetailPage() {
     window.scrollTo({ top: 0 });
   }, [slug]);
 
-  const activeGameIndex =
-    gameSelection.slug === slug
-      ? Math.min(
-          gameSelection.index,
-          Math.max(0, (product?.games?.length || 1) - 1),
-        )
+  const entries = useMemo(() => buildShowcaseEntries(product), [product]);
+
+  // عند تغيّر المنتج نعود للعنصر الأول، ونحمي المؤشر من الخروج عن الحدود.
+  const activeIndex =
+    selection.slug === slug
+      ? Math.min(selection.index, Math.max(0, entries.length - 1))
       : 0;
-  const selectedGame =
-    product?.type === "bundle" ? product.games?.[activeGameIndex] : null;
-  const aboutProduct = selectedGame
-    ? {
-        ...product,
-        name: selectedGame.name || product.name,
-        description: selectedGame.description || "",
-      }
+
+  const activeEntry = entries[activeIndex];
+
+  const aboutProduct = activeEntry
+    ? { ...product, description: activeEntry.description }
     : product;
-
-  const galleryImages = useMemo(() => {
-    if (!product) return [];
-
-    const gameImages = (product.games || [])
-      .map((game) => game.image)
-      .filter(Boolean);
-
-    return Array.from(new Set([...product.images, ...gameImages]));
-  }, [product]);
 
   // منتجات مشابهة من نفس التصنيف ثم نفس النوع (بيانات الكتالوج نفسها).
   const similarProducts = useMemo(() => {
@@ -161,45 +181,34 @@ function ProductDetailPage() {
       ) : (
         product && (
           <>
-            <div className="grid grid-cols-1 items-start gap-6 lg:grid-cols-[340px_1fr]">
-              <div className="space-y-6">
-                <ProductPurchasePanel product={product} />
-                <RentalStepsCard />
-              </div>
-
+            {/* العمود العريض (يمين في RTL) = عرض اللعبة، والعمود الضيق (يسار) = بطاقة الحجز */}
+            <div className="grid grid-cols-1 items-start gap-6 lg:grid-cols-[1fr_340px]">
               <div className="min-w-0 space-y-6">
-                <ProductGallery
-                  images={galleryImages}
-                  name={product.name}
-                  isAvailable={product.available}
-                  isBundle={product.type === "bundle"}
-                  games={product.games}
-                  activeGameIndex={activeGameIndex}
-                  onGameSelect={(index) =>
-                    setGameSelection({ slug, index })
-                  }
-                  fallbackImage={product.cover}
+                <GameShowcase
+                  product={product}
+                  entries={entries}
+                  activeIndex={activeIndex}
+                  onChange={(index) => setSelection({ slug, index })}
                 />
 
                 <ProductAbout
                   product={aboutProduct}
-                  title={
-                    selectedGame
-                      ? `عن لعبة ${selectedGame.name}`
-                      : `عن لعبة ${product.name}`
-                  }
+                  title={`عن لعبة ${activeEntry?.name || product.name}`}
                 />
 
                 <RulesVideoCard
-                  url={selectedGame?.rulesVideoUrl || product.rulesVideoUrl}
-                  name={selectedGame?.name || product.name}
+                  name={activeEntry?.name || product.name}
+                  image={activeEntry?.image}
                   slug={product.slug || product.id}
-                  gameIndex={activeGameIndex}
+                  gameIndex={activeIndex}
                 />
 
-                {product.type === "bundle" && (
-                  <PackageContents games={product.games} />
-                )}
+                <BoxContents product={product} />
+              </div>
+
+              <div className="space-y-6">
+                <ProductPurchasePanel product={product} />
+                <RentalStepsCard />
               </div>
             </div>
 
@@ -208,7 +217,6 @@ function ProductDetailPage() {
                 <ProductSection
                   title="باقات وألعاب مشابهة"
                   products={similarProducts}
-                  accentColor="#8B5CF6"
                 />
               </div>
             )}

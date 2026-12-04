@@ -4,9 +4,7 @@ import { Link, useLocation, useParams } from "react-router-dom";
 import {
   ArrowLeft,
   ArrowRight,
-  BookOpen,
   Play,
-  Question,
   Users,
   Clock,
   Smiley,

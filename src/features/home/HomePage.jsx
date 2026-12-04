@@ -19,7 +19,10 @@ function HomePage() {
       <Hero />
 
       <FeaturedGamesFan
-        onAddToCart={(game) => addToCart(game)}
+        onAddToCart={(game) => {
+          addToCart(game);
+          navigate("/cart");
+        }}
         onViewCatalog={() => navigate("/catalog")}
       />
 

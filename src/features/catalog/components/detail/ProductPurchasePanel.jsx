@@ -2,7 +2,6 @@ import { useState } from "react";
 import { useNavigate } from "react-router-dom";
 import {
   Check,
-  CheckCircle,
   Hourglass,
   Minus,
   Plus,
@@ -21,6 +20,13 @@ function weeksLabel(weeks) {
   return weeks === 1 ? "أسبوع" : "أسابيع";
 }
 
+const SERVICE_POINTS = [
+  "توصيل سريع | الدفع عند الاستلام",
+  "ضمان نظافة واكتمال 100% من القطع",
+  "كود QR لشرح القواعد بدقيقة داخل البوكس",
+];
+
+/** بطاقة الحجز (buy box) في العمود الأيسر من صفحة التفاصيل. */
 function ProductPurchasePanel({ product }) {
   const addToCart = useCartStore((state) => state.addToCart);
   const navigate = useNavigate();
@@ -31,11 +37,17 @@ function ProductPurchasePanel({ product }) {
   const isBundle = product.type === "bundle";
   const isAvailable = product.available;
   const isRent = isBundle || mode === "rent";
-  const canChooseMode = product.type === "strategy";
+  const canChooseMode = !isBundle;
   const canBuy = product.purchasePrice > 0;
 
   const unitPrice = isRent ? product.rentalPrice : product.purchasePrice;
   const total = isRent ? unitPrice * weeks : unitPrice;
+
+  const gameNames = (product.games || []).map((game) => game.name).filter(Boolean);
+
+  const subtitle = isBundle
+    ? `تشمل ${product.games?.length || 0} ألعاب: ${gameNames.join("، ")}`
+    : "إيجار أسبوعي أو شراء مباشر";
 
   function handleAddToCart() {
     addToCart(product, { mode: isBundle ? "rent" : mode, weeks });
@@ -51,35 +63,13 @@ function ProductPurchasePanel({ product }) {
       <div className="flex flex-wrap items-center gap-2">
         <span
           className={`inline-flex items-center gap-1 rounded-full px-2.5 py-1 text-[11px] font-bold ${
-            isAvailable
-              ? "bg-[#DCFCE7] text-[#166534]"
-              : "bg-[#F1F5F9] text-[#47546A]"
-          }`}
-        >
-          {isAvailable ? (
-            <>
-              <CheckCircle size={13} weight="bold" />
-              <span>متاح الآن للحجز</span>
-            </>
-          ) : (
-            <>
-              <Hourglass size={13} weight="bold" />
-              <span>مؤجّرة حالياً</span>
-            </>
-          )}
-        </span>
-
-        <span
-          className={`inline-flex items-center gap-1 rounded-full border border-[#121F3B] px-2.5 py-1 text-[11px] font-bold shadow-[-2px_2px_0_#121F3B] ${
-            isBundle
-              ? "bg-[#FBBF24] text-[#121F3B]"
-              : "bg-[#6D4092] text-white"
+            isBundle ? "bg-[#FFC233] text-[#121F3B]" : "bg-[#6D4092] text-white"
           }`}
         >
           {isBundle ? (
             <>
               <Stack size={13} weight="bold" />
-              <span>باقة ألعاب</span>
+              <span>باقة {product.games?.length || 0} ألعاب</span>
             </>
           ) : (
             <>
@@ -89,29 +79,34 @@ function ProductPurchasePanel({ product }) {
           )}
         </span>
 
+        <span className="inline-flex items-center gap-1.5 rounded-full border-[1.5px] border-[#EAD7C9] bg-[#FFF9F5] px-2.5 py-1 text-[11px] font-bold text-black">
+          <span
+            aria-hidden="true"
+            className={`size-[7px] rounded-full ${
+              isAvailable ? "bg-[#F47929]" : "bg-[#94A3B8]"
+            }`}
+          />
+          <span>{isAvailable ? "متاح للحجز" : "مؤجّرة حالياً"}</span>
+        </span>
       </div>
 
       <h1 className="mt-3 text-[22px] font-extrabold leading-snug text-[#121F3B]">
         {product.name}
       </h1>
 
-      {(product.description || product.categoryName) && (
-        <p className="mt-1 text-xs leading-relaxed text-[#64748B]">
-          {product.description || product.categoryName}
-        </p>
-      )}
+      <p className="mt-1 text-xs font-semibold leading-relaxed text-[#64748B]">
+        {subtitle}
+      </p>
 
-      {/* اختيار الإيجار أو الشراء */}
+      {/* اختيار الإيجار أو الشراء — للألعاب الاستراتيجية فقط */}
       {canChooseMode && (
-        <div className="mt-4 flex items-center gap-1 rounded-xl border-[1.5px] border-[#121F3B] bg-[#FFF8F4] p-1">
+        <div className="mt-4 flex items-center gap-1 rounded-xl border-[1.5px] border-[#121F3B] bg-[#FFF9F5] p-1">
           <button
             type="button"
             onClick={() => setMode("rent")}
             aria-pressed={isRent}
             className={`h-[38px] flex-1 rounded-[9px] text-[13px] font-bold transition-colors ${
-              isRent
-                ? "bg-[#F47929] text-white"
-                : "text-[#121F3B] hover:bg-white"
+              isRent ? "bg-[#F47929] text-white" : "text-[#121F3B] hover:bg-white"
             }`}
           >
             إيجار أسبوعي
@@ -123,9 +118,7 @@ function ProductPurchasePanel({ product }) {
             disabled={!canBuy}
             aria-pressed={!isRent}
             className={`h-[38px] flex-1 rounded-[9px] text-[13px] font-bold transition-colors disabled:cursor-not-allowed disabled:opacity-40 ${
-              !isRent
-                ? "bg-[#121F3B] text-white"
-                : "text-[#121F3B] hover:bg-white"
+              !isRent ? "bg-[#121F3B] text-white" : "text-[#121F3B] hover:bg-white"
             }`}
           >
             شراء مباشر
@@ -134,50 +127,42 @@ function ProductPurchasePanel({ product }) {
       )}
 
       {/* السعر */}
-      <div className="mt-4 rounded-xl border border-[#EFE6E0] bg-[#FFF8F4] px-4 py-3">
-        <div className="flex items-baseline gap-1.5">
-          <strong className="text-[26px] font-extrabold text-[#F47929]">
+      <div className="mt-4">
+        <div className="flex items-baseline gap-2">
+          <strong className="text-[38px] font-extrabold leading-none text-[#F47929]">
             {formatPrice(unitPrice)}
           </strong>
-          <span className="text-xs font-bold text-[#64748B]">
+          <span className="text-sm font-bold text-[#121F3B]">
             {isRent ? "ل.س / أسبوع" : "ل.س"}
           </span>
         </div>
 
-        {isBundle && (
-          <p className="mt-1.5 flex items-start gap-1.5 text-[11px] font-semibold leading-relaxed text-[#C2410C]">
-            <Sparkle size={13} weight="bold" className="mt-0.5 shrink-0" />
-            <span>تملكها بعد التجربة بسعر مخفض</span>
-          </p>
-        )}
-
         {isRent && canBuy && (
-          <p className="mt-1.5 flex items-start gap-1.5 text-[11px] font-semibold leading-relaxed text-[#C2410C]">
-            <Sparkle size={13} weight="bold" className="mt-0.5 shrink-0" />
-            <span>
-              تقدر تتملّكها بعد التجربة بسعر {formatPrice(product.purchasePrice)} ل.س
-            </span>
+          <p className="mt-2 text-[12px] font-bold leading-relaxed text-[#6D4092]">
+            {isBundle
+              ? "أعجبتك لعبة منها؟ يمكنك شراءها بعد التجربة"
+              : "أعجبتك اللعبة؟ يمكنك شراءها بعد التجربة"}
           </p>
         )}
       </div>
 
-      {/* مدة الإيجار */}
+      {/* مدة الإيجار — العبارة والزر على نفس السطر */}
       {isRent && (
-        <div className="mt-4">
-          <p className="mb-2 text-sm font-bold text-[#121F3B]">مدة الإيجار</p>
+        <div className="mt-4 flex items-center justify-between gap-3">
+          <p className="text-sm font-bold text-[#121F3B]">مدة الإيجار</p>
 
-          <div className="flex items-center justify-between gap-3 rounded-xl border-[1.5px] border-[#121F3B] px-3 py-2">
+          <div className="flex items-center gap-2 rounded-xl border-[1.5px] border-[#121F3B] px-2 py-1.5">
             <button
               type="button"
               onClick={() => setWeeks((current) => Math.min(12, current + 1))}
               disabled={weeks >= 12}
               aria-label="زيادة عدد الأسابيع"
-              className="flex size-7 items-center justify-center rounded-lg text-[#121F3B] transition-colors hover:bg-[#FFF2EB] disabled:cursor-not-allowed disabled:opacity-30"
+              className="flex size-6 items-center justify-center rounded-lg text-[#121F3B] transition-colors hover:bg-[#FFF2EB] disabled:cursor-not-allowed disabled:opacity-30"
             >
-              <Plus size={15} weight="bold" />
+              <Plus size={14} weight="bold" />
             </button>
 
-            <span className="text-sm font-bold text-[#121F3B]">
+            <span className="min-w-[62px] text-center text-[13px] font-bold text-[#121F3B]">
               {weeks} {weeksLabel(weeks)}
             </span>
 
@@ -186,18 +171,18 @@ function ProductPurchasePanel({ product }) {
               onClick={() => setWeeks((current) => Math.max(1, current - 1))}
               disabled={weeks <= 1}
               aria-label="تقليل عدد الأسابيع"
-              className="flex size-7 items-center justify-center rounded-lg text-[#121F3B] transition-colors hover:bg-[#FFF2EB] disabled:cursor-not-allowed disabled:opacity-30"
+              className="flex size-6 items-center justify-center rounded-lg text-[#121F3B] transition-colors hover:bg-[#FFF2EB] disabled:cursor-not-allowed disabled:opacity-30"
             >
-              <Minus size={15} weight="bold" />
+              <Minus size={14} weight="bold" />
             </button>
           </div>
-
-          {weeks > 1 && (
-            <p className="mt-2 text-xs font-bold text-[#47546A]">
-              الإجمالي: {formatPrice(total)} ل.س
-            </p>
-          )}
         </div>
+      )}
+
+      {isRent && weeks > 1 && (
+        <p className="mt-2 text-xs font-bold text-[#47546A]">
+          الإجمالي: {formatPrice(total)} ل.س
+        </p>
       )}
 
       {/* زر الإضافة */}
@@ -219,29 +204,19 @@ function ProductPurchasePanel({ product }) {
         ) : (
           <>
             <ShoppingCart size={17} weight="bold" />
-            <span>{isRent ? "أضف للإيجار في السلة" : "أضف للشراء في السلة"}</span>
+            <span>{isBundle ? "أضف الباقة للسلة" : "أضف للسلة"}</span>
           </>
         )}
       </button>
 
       {/* مزايا الخدمة */}
       <ul className="mt-4 space-y-2 text-[12px] font-semibold text-[#47546A]">
-        <li className="flex items-start gap-2">
-          <Check size={14} weight="bold" className="mt-0.5 shrink-0 text-[#16A34A]" />
-          <span>توصيل لكل المحافظات — الدفع عند الاستلام</span>
-        </li>
-
-        <li className="flex items-start gap-2">
-          <Check size={14} weight="bold" className="mt-0.5 shrink-0 text-[#16A34A]" />
-          <span>ضمان نظافة واكتمال القطع قبل التسليم</span>
-        </li>
-
-        {product.rulesVideoUrl && (
-          <li className="flex items-start gap-2">
-            <Check size={14} weight="bold" className="mt-0.5 shrink-0 text-[#16A34A]" />
-            <span>دليل شرح القواعد بالفيديو</span>
+        {SERVICE_POINTS.map((point) => (
+          <li key={point} className="flex items-start gap-2">
+            <Check size={14} weight="bold" className="mt-0.5 shrink-0 text-[#F47929]" />
+            <span>{point}</span>
           </li>
-        )}
+        ))}
       </ul>
     </section>
   );

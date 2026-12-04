@@ -1,11 +1,10 @@
 
 import { useState, useEffect, useRef } from "react";
-import { NavLink } from "react-router-dom";
+import { Link, NavLink } from "react-router-dom";
 import { FaUser, FaSignOutAlt, FaChevronDown } from "react-icons/fa";
 
 import Brand from "./Brand";
 import MobileMenu from "./MobileMenu";
-import CartDrawer from "./CartDrawer";
 import HeaderSearch from "./HeaderSearch";
 
 import useCartStore from "../../store/cartStore";
@@ -16,7 +15,6 @@ import cartIcon from "../../assets/icons/shopping-cart.svg";
 
 function Header() {
   const [isMenuOpen, setIsMenuOpen] = useState(false);
-  const [isCartOpen, setIsCartOpen] = useState(false);
   const [isAccountOpen, setIsAccountOpen] = useState(false);
 
   const accountRef = useRef(null);
@@ -68,22 +66,16 @@ function Header() {
     setIsAccountOpen(false);
   };
 
-  const openCart = () => {
-    closePanels();
-    setIsCartOpen(true);
-  };
-
   const handleLogout = () => {
     logout();
     closePanels();
   };
 
   const renderCart = () => (
-    <button
-      type="button"
-      onClick={openCart}
-      aria-label={`فتح سلة التسوق، ${cartCount} منتجات`}
-      aria-expanded={isCartOpen}
+    <Link
+      to="/cart"
+      onClick={closePanels}
+      aria-label={`سلة التسوق، ${cartCount} منتجات`}
       className="relative flex size-10 shrink-0 items-center justify-center rounded-xl border border-navy/80 bg-white transition-all duration-200 hover:border-orange hover:bg-cream"
     >
       <img src={cartIcon} alt="" className="size-5" />
@@ -93,7 +85,7 @@ function Header() {
           {cartCount > 99 ? "99+" : cartCount}
         </span>
       )}
-    </button>
+    </Link>
   );
 
   const renderAuthAction = () => {
@@ -263,11 +255,6 @@ function Header() {
         onClose={() => setIsMenuOpen(false)}
         isAuthenticated={isAuthenticated}
         userName={userName}
-      />
-
-      <CartDrawer
-        isOpen={isCartOpen}
-        onClose={() => setIsCartOpen(false)}
       />
     </>
   );

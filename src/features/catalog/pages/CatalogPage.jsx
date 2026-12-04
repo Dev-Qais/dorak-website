@@ -1,4 +1,3 @@
-
 import { useCallback, useEffect, useMemo, useState } from "react";
 import { useSearchParams } from "react-router-dom";
 import { AlertTriangle, RotateCcw, SlidersHorizontal } from "lucide-react";
@@ -116,6 +115,7 @@ function CatalogPage() {
       const params = new URLSearchParams();
 
       if (nextQuery) params.set("q", nextQuery);
+
       if (nextType && nextType !== "all") {
         params.set("type", nextType);
       }
@@ -140,7 +140,7 @@ function CatalogPage() {
     [updateUrlFilters],
   );
 
-  // الأعداد هنا محسوبة من النتائج التي أعادها طلب البحث الحالي.
+  // الأعداد محسوبة من النتائج التي أعادها طلب البحث الحالي.
   const counts = useMemo(() => {
     const byCategory = {};
 
@@ -161,8 +161,7 @@ function CatalogPage() {
     };
   }, [products, totalCount]);
 
-  // فلتر اللاعبين يبقى محلياً مؤقتاً لأن خيارات الواجهة نطاقات
-  // بينما الـ API يقبل رقماً واحداً فقط.
+  // فلتر اللاعبين محلياً لأن خيارات الواجهة نطاقات.
   const visibleProducts = useMemo(() => {
     const filtered = products.filter((product) =>
       matchesPlayers(product, localFilters.players),
@@ -260,6 +259,7 @@ function CatalogPage() {
       className="mx-auto w-full max-w-[1320px] px-4 pt-5 pb-16 sm:px-6 sm:pt-8 lg:px-8"
     >
       <div className="grid grid-cols-1 items-start gap-6 lg:grid-cols-[270px_1fr]">
+        {/* Desktop Filters */}
         <div className="hidden lg:block">
           <CatalogFilters
             filters={filters}
@@ -277,6 +277,7 @@ function CatalogPage() {
             onSearch={(value) => updateUrlFilters({ q: value })}
           />
 
+          {/* Mobile Type Tabs */}
           <div className="grid grid-cols-3 gap-2 lg:hidden">
             {PRODUCT_TYPES.map((item) => {
               const selected = productType === item.id;
@@ -301,6 +302,7 @@ function CatalogPage() {
             })}
           </div>
 
+          {/* Mobile Quick Controls */}
           <div className="flex items-center justify-between gap-3 lg:hidden">
             <div className="flex items-center gap-2">
               <button
@@ -324,9 +326,7 @@ function CatalogPage() {
                 />
               </button>
 
-              <span className="text-[13px] font-bold text-navy">
-                متاح الآن
-              </span>
+              <span className="text-[13px] font-bold text-navy">متاح الآن</span>
             </div>
 
             <button
@@ -339,6 +339,7 @@ function CatalogPage() {
             </button>
           </div>
 
+          {/* Desktop Toolbar */}
           <div className="hidden lg:block">
             <CatalogToolbar
               shownCount={visibleProducts.length}
@@ -348,6 +349,7 @@ function CatalogPage() {
             />
           </div>
 
+          {/* Products */}
           {isProductsError ? (
             <div className="flex flex-col items-center justify-center rounded-[20px] border-[1.5px] border-navy bg-white px-6 py-14 text-center shadow-[3px_3px_0_#121F3B]">
               <div className="flex size-14 items-center justify-center rounded-2xl border-[1.5px] border-navy bg-[#FEF2F2] text-[#DC2626]">
@@ -408,6 +410,7 @@ function CatalogPage() {
         </div>
       </div>
 
+      {/* Mobile Filters Sheet */}
       <FilterSheetOverlay
         isOpen={isMobileFiltersOpen}
         onClose={() => setIsMobileFiltersOpen(false)}

@@ -6,8 +6,7 @@ const INITIAL_VISIBLE = 3;
 
 function ProductSection({
   title,
-  products = [],
-  accentColor = "#F47929",
+  products = [],
 }) {
   const [isExpanded, setIsExpanded] = useState(false);
 
@@ -23,10 +22,11 @@ function ProductSection({
       {/* ترويسة القسم */}
       <div className="flex items-center justify-between gap-3">
         <div className="flex items-center gap-2">
-          <span
+          <img
+            src="/assets/catalog/hero-triangle.svg"
+            alt=""
             aria-hidden="true"
-            className="inline-block size-0 border-y-[6px] border-r-[10px] border-y-transparent border-r-[#F47929]"
-            style={{ borderRightColor: accentColor }}
+            className="h-[18px] w-[15px] shrink-0"
           />
           <h2 className="text-lg font-extrabold text-[#121F3B] sm:text-xl">
             {title}
