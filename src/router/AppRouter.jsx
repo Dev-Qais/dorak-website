@@ -4,14 +4,24 @@ import MainLayout from "../layouts/MainLayout";
 import HomePage from "../features/home/HomePage";
 import AuthPage from "../features/auth/pages/AuthPage";
 import AccountPage from "../features/account/pages/AccountPage";
+import OrdersPage from "../features/account/pages/OrdersPage";
 import CatalogPage from "../features/catalog/pages/CatalogPage";
+import ProductDetailPage from "../features/catalog/pages/ProductDetailPage";
+import CafesPage from "../features/cafes/pages/CafesPage";
+import NotFoundPage from "../features/misc/pages/NotFoundPage";
+
+import GuestRoute from "./GuestRoute";
+import ProtectedRoute from "./ProtectedRoute";
 
 function AppRouter() {
   return (
     <Routes>
       <Route element={<MainLayout />}>
+        {/* Public routes */}
         <Route path="/" element={<HomePage />} />
         <Route path="/catalog" element={<CatalogPage />} />
+        <Route path="/catalog/:slug" element={<ProductDetailPage />} />
+        <Route path="/cafes" element={<CafesPage />} />
 
         {/* Guest-only routes */}
         <Route element={<GuestRoute />}>
@@ -23,6 +33,9 @@ function AppRouter() {
           <Route path="/account" element={<AccountPage />} />
           <Route path="/account/orders" element={<OrdersPage />} />
         </Route>
+
+        {/* Fallback */}
+        <Route path="*" element={<NotFoundPage />} />
       </Route>
     </Routes>
   );

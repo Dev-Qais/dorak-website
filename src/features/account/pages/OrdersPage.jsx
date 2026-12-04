@@ -202,7 +202,7 @@ function OrdersPage() {
     limit: 50,
   });
 
-  const orders = data?.items || [];
+  const orders = useMemo(() => data?.items || [], [data]);
 
   const filteredOrders = useMemo(() => {
     if (activeFilter === "active") {

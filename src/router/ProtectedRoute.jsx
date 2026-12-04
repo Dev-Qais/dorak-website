@@ -1,15 +1,19 @@
 import { Navigate, Outlet, useLocation } from "react-router-dom";
+
+import PageLoader from "../components/shared/PageLoader";
 import useAuthStore from "../store/authStore";
 
 function ProtectedRoute() {
   const isAuthenticated = useAuthStore((state) => state.isAuthenticated);
-  const accessToken = useAuthStore((state) => state.accessToken);
+  const isInitializing = useAuthStore((state) => state.isInitializing);
   const location = useLocation();
 
-  if (!isAuthenticated) {
-    return <Navigate to="/login" replace state={{ from: location }} />;
+  // Wait for the stored session to be restored before deciding.
+  if (isInitializing) {
+    return <PageLoader label="جارٍ التحقق من الجلسة..." />;
   }
-  if (!accessToken) {
+
+  if (!isAuthenticated) {
     return <Navigate to="/login" replace state={{ from: location }} />;
   }
 

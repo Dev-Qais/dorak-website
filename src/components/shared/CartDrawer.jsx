@@ -1,4 +1,5 @@
-import { useEffect } from "react";
+import { useEffect, useMemo } from "react";
+import { useLocation, useNavigate } from "react-router-dom";
 import { AnimatePresence, motion } from "framer-motion";
 import {
   X,
@@ -8,31 +9,43 @@ import {
   Truck,
   ArrowLeft,
   Sparkles,
+  MessageCircle,
+  Package,
 } from "lucide-react";
 
 import Button from "../ui/Button";
 import useCartStore from "../../store/cartStore";
+import useAuthStore from "../../store/authStore";
+
+const WHATSAPP_URL = "https://wa.me/";
 
 function formatPrice(price) {
-  const numericPrice = Number(String(price).replace(/[^\d]/g, ""));
+  const numericPrice = Number(price);
+
   return Number.isFinite(numericPrice)
     ? numericPrice.toLocaleString("en-US")
     : "0";
 }
 
-function getPrice(price) {
-  return Number(String(price).replace(/[^\d]/g, "")) || 0;
+function weeksLabel(weeks) {
+  return weeks === 1 ? "أسبوع" : "أسابيع";
 }
 
 function CartItem({ item, onRemove, onUpdateWeeks }) {
   return (
     <article className="rounded-2xl border-2 border-navy bg-white p-3 shadow-[3px_3px_0_#121F3B] sm:p-4">
       <div className="flex items-start gap-3">
-        <img
-          src={item.image}
-          alt={item.name}
-          className="size-[76px] shrink-0 rounded-xl border border-border-warm object-cover sm:size-[84px]"
-        />
+        {item.image ? (
+          <img
+            src={item.image}
+            alt={item.name}
+            className="size-[76px] shrink-0 rounded-xl border border-border-warm object-cover sm:size-[84px]"
+          />
+        ) : (
+          <div className="flex size-[76px] shrink-0 items-center justify-center rounded-xl border border-border-warm bg-cream text-orange sm:size-[84px]">
+            <Package size={26} />
+          </div>
+        )}
 
         <div className="min-w-0 flex-1">
           <div className="flex items-start justify-between gap-2">
@@ -81,9 +94,14 @@ function CartItem({ item, onRemove, onUpdateWeeks }) {
 
       <div className="flex flex-wrap items-center justify-between gap-3">
         <strong className="text-sm font-black text-navy sm:text-base">
-          {formatPrice(getPrice(item.price) * item.weeks)} ل.س
+          {formatPrice(item.price * item.weeks)} ل.س
         </strong>
 
+        {item.mode === "buy" ? (
+          <span className="rounded-xl border-2 border-navy bg-[#F5F3FF] px-3 py-1.5 text-xs font-bold text-[#6D28D9]">
+            شراء مباشر
+          </span>
+        ) : (
         <div
           dir="rtl"
           className="flex items-center gap-3 rounded-xl border-2 border-navy px-2 py-1.5"
@@ -98,7 +116,7 @@ function CartItem({ item, onRemove, onUpdateWeeks }) {
           </button>
 
           <span className="min-w-[58px] text-center text-xs font-bold text-navy">
-            {item.weeks} {item.weeks === 1 ? "أسبوع" : "أسابيع"}
+            {item.weeks} {weeksLabel(item.weeks)}
           </span>
 
           <button
@@ -111,22 +129,58 @@ function CartItem({ item, onRemove, onUpdateWeeks }) {
             <Minus size={15} />
           </button>
         </div>
+        )}
       </div>
     </article>
   );
 }
 
-function CartDrawer({ isOpen, onClose, onCheckout }) {
+function CartDrawer({ isOpen, onClose }) {
   const items = useCartStore((state) => state.items);
   const removeFromCart = useCartStore((state) => state.removeFromCart);
   const updateWeeks = useCartStore((state) => state.updateWeeks);
+  const clearCart = useCartStore((state) => state.clearCart);
+
+  const isAuthenticated = useAuthStore((state) => state.isAuthenticated);
+
+  const navigate = useNavigate();
+  const location = useLocation();
 
   const cartCount = items.length;
 
   const subtotal = items.reduce(
-    (total, item) => total + getPrice(item.price) * item.weeks,
+    (total, item) => total + item.price * item.weeks,
     0,
   );
+
+  // رسالة واتساب جاهزة بتفاصيل الحجز (لا يوجد endpoint لإنشاء الطلبات بعد).
+  const whatsappHref = useMemo(() => {
+    const lines = items.map(
+      (item) =>
+        `• ${item.name}${
+          item.englishName ? ` (${item.englishName})` : ""
+        } — ${
+          item.mode === "buy"
+            ? "شراء مباشر"
+            : `${item.weeks} ${weeksLabel(item.weeks)}`
+        } — ${formatPrice(
+          item.price * item.weeks,
+        )} ل.س`,
+    );
+
+    const message = [
+      "مرحباً، أرغب بتأكيد حجز الألعاب التالية من دورك:",
+      ...lines,
+      `الإجمالي التقديري: ${formatPrice(subtotal)} ل.س`,
+    ].join("\n");
+
+    return `${WHATSAPP_URL}?text=${encodeURIComponent(message)}`;
+  }, [items, subtotal]);
+
+  function handleLoginRedirect() {
+    onClose();
+    navigate("/login", { state: { from: location } });
+  }
 
   useEffect(() => {
     if (!isOpen) return;
@@ -209,10 +263,10 @@ function CartDrawer({ isOpen, onClose, onCheckout }) {
               {items.length > 0 ? (
                 items.map((item) => (
                   <CartItem
-                    key={item.id}
+                    key={item.cartKey}
                     item={item}
-                    onRemove={() => removeFromCart(item.id)}
-                    onUpdateWeeks={(weeks) => updateWeeks(item.id, weeks)}
+                    onRemove={() => removeFromCart(item.cartKey)}
+                    onUpdateWeeks={(weeks) => updateWeeks(item.cartKey, weeks)}
                   />
                 ))
               ) : (
@@ -270,23 +324,46 @@ function CartDrawer({ isOpen, onClose, onCheckout }) {
                   </div>
                 </div>
 
-                <Button
-                  variant="primary"
-                  size="lg"
-                  onClick={onCheckout}
-                  className="mt-4 w-full !rounded-xl border-2 border-navy shadow-[3px_3px_0_#121F3B]"
-                >
-                  إتمام الطلب
-                  <ArrowLeft size={19} />
-                </Button>
+                {isAuthenticated ? (
+                  <a
+                    href={whatsappHref}
+                    target="_blank"
+                    rel="noreferrer"
+                    onClick={onClose}
+                    className="mt-4 flex w-full items-center justify-center gap-2 rounded-xl border-2 border-navy bg-orange px-6 py-3 text-base font-bold text-white shadow-[3px_3px_0_#121F3B] transition-colors hover:bg-orange-active"
+                  >
+                    <MessageCircle size={19} />
+                    <span>أكّد الحجز عبر واتساب</span>
+                  </a>
+                ) : (
+                  <Button
+                    variant="primary"
+                    size="lg"
+                    onClick={handleLoginRedirect}
+                    className="mt-4 w-full !rounded-xl border-2 border-navy shadow-[3px_3px_0_#121F3B]"
+                  >
+                    سجّل الدخول لإتمام الطلب
+                    <ArrowLeft size={19} />
+                  </Button>
+                )}
 
-                <button
-                  type="button"
-                  onClick={onClose}
-                  className="mt-4 w-full text-center text-sm font-black text-navy transition-colors hover:text-orange"
-                >
-                  متابعة التصفح
-                </button>
+                <div className="mt-4 flex items-center justify-between gap-3">
+                  <button
+                    type="button"
+                    onClick={onClose}
+                    className="text-sm font-black text-navy transition-colors hover:text-orange"
+                  >
+                    متابعة التصفح
+                  </button>
+
+                  <button
+                    type="button"
+                    onClick={clearCart}
+                    className="text-xs font-bold text-gray-500 underline underline-offset-4 transition-colors hover:text-red-600"
+                  >
+                    إفراغ السلة
+                  </button>
+                </div>
 
                 <p className="mt-3 text-center text-[11px] leading-relaxed text-gray-500">
                   توصيل داخل حلب | تأكيد سريع عبر واتساب

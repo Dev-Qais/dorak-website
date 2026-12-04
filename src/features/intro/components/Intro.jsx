@@ -1,8 +1,6 @@
 import { useCallback, useEffect, useRef, useState } from "react";
 
 import { Canvas } from "@react-three/fiber";
-import { gsap } from "gsap";
-
 import { NoToneMapping, SRGBColorSpace } from "three";
 
 import { CAMERA, getBreakpoint } from "../config/introConfig";
@@ -37,7 +35,6 @@ function Intro({ onFinish }) {
   useEffect(() => {
     return () => {
       window.clearTimeout(exitTimerRef.current);
-      timelineRef.current?.kill();
     };
   }, []);
 

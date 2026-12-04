@@ -1,12 +1,15 @@
 
-import { useEffect, useState } from "react";
+import { Suspense, lazy, useEffect, useState } from "react";
 
 import AppRouter from "./router/AppRouter";
-import Intro from "./features/intro/components/Intro";
+import PageLoader from "./components/shared/PageLoader";
 
 import useAuthStore from "./store/authStore";
 import axiosInstance from "./api/axiosInstance";
 import { refreshSession } from "./api/refreshApi";
+
+// المقدّمة تحمل three.js كاملاً، لذلك تُقسم إلى حزمة منفصلة.
+const Intro = lazy(() => import("./features/intro/components/Intro"));
 
 let authInitializationPromise = null;
 
@@ -65,15 +68,15 @@ function App() {
     initializeAuth();
   }, []);
 
-  return (
-    <>
-      {showIntro ? (
+  if (showIntro) {
+    return (
+      <Suspense fallback={<PageLoader label="جارٍ تحضير المقدّمة..." />}>
         <Intro onFinish={() => setShowIntro(false)} />
-      ) : (
-        <AppRouter />
-      )}
-    </>
-  );
+      </Suspense>
+    );
+  }
+
+  return <AppRouter />;
 }
 
 export default App;

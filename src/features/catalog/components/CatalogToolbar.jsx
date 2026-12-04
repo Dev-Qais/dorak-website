@@ -2,7 +2,7 @@ import { useEffect, useRef, useState } from "react";
 import { ArrowUpDown, Check, ChevronDown } from "lucide-react";
 
 const SORT_OPTIONS = [
-  { id: "popular", label: "الأكثر طلباً" },
+  { id: "available", label: "المتاح أولاً" },
   { id: "price_asc", label: "الأقل سعراً" },
   { id: "price_desc", label: "الأعلى سعراً" },
 ];

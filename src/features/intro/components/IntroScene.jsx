@@ -42,7 +42,10 @@ function IntroScene({
   const coinRef = useRef();
 
   const onFinishRef = useRef(onFinish);
-  onFinishRef.current = onFinish;
+
+  useEffect(() => {
+    onFinishRef.current = onFinish;
+  }, [onFinish]);
 
   useEffect(() => {
     const objects = [

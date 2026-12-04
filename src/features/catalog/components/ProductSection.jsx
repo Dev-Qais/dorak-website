@@ -1,10 +1,14 @@
 import { useState } from "react";
-import { ChevronLeft } from "lucide-react";
+import { ArrowLeft } from "@phosphor-icons/react";
 import ProductCard from "./ProductCard";
 
 const INITIAL_VISIBLE = 3;
 
-function ProductSection({ title, products = [] }) {
+function ProductSection({
+  title,
+  products = [],
+  accentColor = "#F47929",
+}) {
   const [isExpanded, setIsExpanded] = useState(false);
 
   if (products.length === 0) return null;
@@ -22,6 +26,7 @@ function ProductSection({ title, products = [] }) {
           <span
             aria-hidden="true"
             className="inline-block size-0 border-y-[6px] border-r-[10px] border-y-transparent border-r-[#F47929]"
+            style={{ borderRightColor: accentColor }}
           />
           <h2 className="text-lg font-extrabold text-[#121F3B] sm:text-xl">
             {title}
@@ -35,15 +40,12 @@ function ProductSection({ title, products = [] }) {
           <button
             type="button"
             onClick={() => setIsExpanded((prev) => !prev)}
-            className="inline-flex items-center gap-1 text-xs font-bold text-[#F47929] transition-colors hover:text-[#121F3B] sm:text-sm"
+            className="inline-flex items-center gap-2 text-xs font-extrabold text-[#121F3B] transition-colors hover:text-[#F47929] sm:text-sm"
           >
             <span>{isExpanded ? "عرض أقل" : "عرض المزيد"}</span>
-            <ChevronLeft
-              size={16}
-              className={`transition-transform ${
-                isExpanded ? "rotate-90" : ""
-              }`}
-            />
+            <span className="flex size-7 items-center justify-center rounded-full border-[1.5px] border-[#121F3B] bg-white text-[#121F3B] shadow-[-1px_2px_0_#121F3B]">
+              <ArrowLeft size={14} weight="bold" />
+            </span>
           </button>
         )}
       </div>

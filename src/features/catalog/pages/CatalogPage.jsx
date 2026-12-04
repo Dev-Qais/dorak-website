@@ -1,112 +1,214 @@
-import { useMemo, useState } from "react";
+import { useCallback, useEffect, useMemo, useState } from "react";
+import { useSearchParams } from "react-router-dom";
+import { AlertTriangle, RotateCcw } from "lucide-react";
+
 import CatalogHero from "../components/CatalogHero";
 import CatalogFilters from "../components/CatalogFilters";
 import CatalogToolbar from "../components/CatalogToolbar";
 import ProductSection from "../components/ProductSection";
 import CatalogEmptyState from "../components/CatalogEmptyState";
+
 import { useCatalogCategories } from "../../../hooks/catalog/useCatalogCategories";
 import { useCatalogProducts } from "../../../hooks/catalog/useCatalogProducts";
 
-const INITIAL_FILTERS = {
-  q: "",
+const PRODUCT_TYPES = ["all", "bundle", "strategy"];
+const DEFAULT_SORT = "available";
+
+const INITIAL_LOCAL_FILTERS = {
   availableOnly: false,
-  productType: "all",
   categoryId: null,
   players: null,
   age: null,
 };
 
-function CatalogPage() {
-  const [filters, setFilters] = useState(INITIAL_FILTERS);
-  const [sortBy, setSortBy] = useState("popular");
+// تطبيع النص العربي ليعمل البحث مع الهمزات والتشكيل.
+function normalizeText(value) {
+  return String(value ?? "")
+    .toLowerCase()
+    .replace(/[ً-ْـ]/g, "")
+    .replace(/[أإآ]/g, "ا")
+    .replace(/ى/g, "ي")
+    .replace(/ة/g, "ه")
+    .trim();
+}
 
-  // 1. جلب التصنيفات الحقيقية
-  const { data: categories = [], isLoading: isLoadingCategories } =
+function matchesQuery(product, query) {
+  if (!query) return true;
+
+  const haystack = normalizeText(
+    [
+      product.name,
+      product.description,
+      product.categoryName,
+      ...(product.games || []).map((game) => game?.name),
+    ]
+      .filter(Boolean)
+      .join(" "),
+  );
+
+  return normalizeText(query)
+    .split(/\s+/)
+    .filter(Boolean)
+    .every((word) => haystack.includes(word));
+}
+
+function matchesPlayers(product, players) {
+  if (!players) return true;
+
+  if (players === "2") {
+    return product.playersMin <= 2 && product.playersMax >= 2;
+  }
+
+  if (players === "3-4") {
+    return product.playersMin <= 4 && product.playersMax >= 3;
+  }
+
+  if (players === "5+") {
+    return product.playersMax >= 5;
+  }
+
+  return true;
+}
+
+function CatalogPage() {
+  const [searchParams, setSearchParams] = useSearchParams();
+  const [localFilters, setLocalFilters] = useState(INITIAL_LOCAL_FILTERS);
+  const [sortBy, setSortBy] = useState(DEFAULT_SORT);
+
+  // البحث ونوع المنتج يعيشان في الـ URL ليعملا من الهيدر والفوتر أيضاً.
+  const query = searchParams.get("q")?.trim() || "";
+  const typeParam = searchParams.get("type");
+  const productType = PRODUCT_TYPES.includes(typeParam) ? typeParam : "all";
+
+  const { data: rawCategories = [], isLoading: isLoadingCategories } =
     useCatalogCategories();
 
-  // 2. جلب المنتجات المفلترة من السيرفر
-  const { data: productsData, isLoading: isLoadingProducts } =
-    useCatalogProducts({
-      q: filters.q,
-      productType: filters.productType,
-      categoryId: filters.categoryId,
-    });
+  // قائمة المنتجات تعرّف التصنيف بالـ slug فقط، فنوحّد المفتاح هنا.
+  const categories = useMemo(
+    () =>
+      rawCategories.map((category) => ({
+        ...category,
+        id: category.slug || category.id,
+      })),
+    [rawCategories],
+  );
 
-  // 3. جلب القائمة الكاملة لحساب الأعداد الحقيقية بجانب الفلاتر
-  const { data: allProductsData } = useCatalogProducts({ limit: 100 });
+  const {
+    data: products = [],
+    isLoading: isLoadingProducts,
+    isError: isProductsError,
+    error: productsError,
+    refetch: refetchProducts,
+    isFetching: isFetchingProducts,
+  } = useCatalogProducts();
 
+  const updateUrlFilters = useCallback(
+    (next) => {
+      const nextQuery = next.q !== undefined ? next.q.trim() : query;
+      const nextType =
+        next.productType !== undefined ? next.productType : productType;
+
+      const params = new URLSearchParams();
+
+      if (nextQuery) params.set("q", nextQuery);
+      if (nextType && nextType !== "all") params.set("type", nextType);
+
+      setSearchParams(params, { replace: true });
+    },
+    [productType, query, setSearchParams],
+  );
+
+  const filters = useMemo(
+    () => ({ ...localFilters, q: query, productType }),
+    [localFilters, productType, query],
+  );
+
+  const handleFiltersChange = useCallback(
+    (next) => {
+      const { q: nextQuery, productType: nextType, ...rest } = next;
+
+      setLocalFilters(rest);
+      updateUrlFilters({ q: nextQuery, productType: nextType });
+    },
+    [updateUrlFilters],
+  );
+
+  // أعداد الفلاتر الجانبية تُحسب من الكتالوج الكامل لا من نتائج الفلترة.
   const counts = useMemo(() => {
-    const allItems = allProductsData?.items || [];
     const byCategory = {};
 
-    allItems.forEach((item) => {
-      if (item.categoryId) {
-        byCategory[item.categoryId] = (byCategory[item.categoryId] || 0) + 1;
+    products.forEach((product) => {
+      const key = product.categorySlug || product.categoryId;
+
+      if (key) {
+        byCategory[key] = (byCategory[key] || 0) + 1;
       }
     });
 
     return {
-      all: allItems.length,
-      bundle: allItems.filter((item) => item.type === "bundle").length,
-      strategy: allItems.filter((item) => item.type === "strategy").length,
+      all: products.length,
+      bundle: products.filter((product) => product.type === "bundle").length,
+      strategy: products.filter((product) => product.type === "strategy")
+        .length,
       byCategory,
     };
-  }, [allProductsData]);
+  }, [products]);
 
-  // 4. تطبيق فلاتر التوفر وعدد اللاعبين والعمر ثم الترتيب
-  const sortedProducts = useMemo(() => {
-    const items = productsData?.items || [];
-
-    const filtered = items.filter((product) => {
-      if (filters.availableOnly && !product.available) {
+  const visibleProducts = useMemo(() => {
+    const filtered = products.filter((product) => {
+      if (productType !== "all" && product.type !== productType) return false;
+      if (localFilters.availableOnly && !product.available) return false;
+      if (
+        localFilters.categoryId &&
+        (product.categorySlug || product.categoryId) !== localFilters.categoryId
+      ) {
+        return false;
+      }
+      if (!matchesPlayers(product, localFilters.players)) return false;
+      if (localFilters.age !== null && product.ageMin < localFilters.age) {
         return false;
       }
 
-      if (filters.players === "2") {
-        if (!(product.playersMin <= 2 && product.playersMax >= 2)) return false;
-      } else if (filters.players === "3-4") {
-        if (!(product.playersMin <= 4 && product.playersMax >= 3)) return false;
-      } else if (filters.players === "5+") {
-        if (product.playersMax < 5) return false;
-      }
-
-      if (filters.age !== null && product.ageMin < filters.age) {
-        return false;
-      }
-
-      return true;
+      return matchesQuery(product, query);
     });
 
+    const sorted = [...filtered];
+
     if (sortBy === "price_asc") {
-      return [...filtered].sort((a, b) => a.rentalPrice - b.rentalPrice);
-    }
-    if (sortBy === "price_desc") {
-      return [...filtered].sort((a, b) => b.rentalPrice - a.rentalPrice);
+      sorted.sort((a, b) => a.rentalPrice - b.rentalPrice);
+    } else if (sortBy === "price_desc") {
+      sorted.sort((a, b) => b.rentalPrice - a.rentalPrice);
+    } else {
+      // الافتراضي: المتاح أولاً ثم ترتيب أبجدي.
+      sorted.sort((a, b) => {
+        if (a.available !== b.available) return a.available ? -1 : 1;
+        return String(a.name).localeCompare(String(b.name), "ar");
+      });
     }
 
-    return filtered;
-  }, [
-    productsData,
-    filters.availableOnly,
-    filters.players,
-    filters.age,
-    sortBy,
-  ]);
+    return sorted;
+  }, [localFilters, productType, products, query, sortBy]);
 
   const bundleProducts = useMemo(
-    () => sortedProducts.filter((item) => item.type === "bundle"),
-    [sortedProducts],
+    () => visibleProducts.filter((item) => item.type === "bundle"),
+    [visibleProducts],
   );
 
   const strategyProducts = useMemo(
-    () => sortedProducts.filter((item) => item.type === "strategy"),
-    [sortedProducts],
+    () => visibleProducts.filter((item) => item.type === "strategy"),
+    [visibleProducts],
   );
 
-  function handleResetFilters() {
-    setFilters(INITIAL_FILTERS);
-    setSortBy("popular");
-  }
+  const handleResetFilters = useCallback(() => {
+    setLocalFilters(INITIAL_LOCAL_FILTERS);
+    setSortBy(DEFAULT_SORT);
+    setSearchParams(new URLSearchParams(), { replace: true });
+  }, [setSearchParams]);
+
+  // إبقاء التمرير في الأعلى عند تغيّر البحث القادم من الهيدر.
+  useEffect(() => {
+    if (query) window.scrollTo({ top: 0, behavior: "smooth" });
+  }, [query]);
 
   return (
     <div
@@ -118,7 +220,7 @@ function CatalogPage() {
         <div className="hidden lg:block">
           <CatalogFilters
             filters={filters}
-            onChange={setFilters}
+            onChange={handleFiltersChange}
             categories={categories}
             isLoadingCategories={isLoadingCategories}
             counts={counts}
@@ -127,20 +229,48 @@ function CatalogPage() {
 
         {/* العمود الأيسر: الهيرو + شريط الترتيب + أقسام البطاقات */}
         <div className="min-w-0 space-y-6">
+          {/* key يعيد تهيئة حقل البحث عند وصول استعلام من الهيدر */}
           <CatalogHero
-            onSearch={(value) =>
-              setFilters((prev) => ({ ...prev, q: value }))
-            }
+            key={query}
+            query={query}
+            onSearch={(value) => updateUrlFilters({ q: value })}
           />
 
           <CatalogToolbar
-            shownCount={sortedProducts.length}
-            totalCount={counts.all || sortedProducts.length}
+            shownCount={visibleProducts.length}
+            totalCount={counts.all}
             sortBy={sortBy}
             onSortChange={setSortBy}
           />
 
-          {isLoadingProducts ? (
+          {isProductsError ? (
+            <div className="flex flex-col items-center justify-center rounded-[20px] border-[1.5px] border-[#121F3B] bg-white px-6 py-14 text-center shadow-[3px_3px_0_#121F3B]">
+              <div className="flex size-14 items-center justify-center rounded-2xl border-[1.5px] border-[#121F3B] bg-[#FEF2F2] text-[#DC2626]">
+                <AlertTriangle size={28} />
+              </div>
+
+              <h3 className="mt-4 text-lg font-extrabold text-[#121F3B]">
+                تعذّر تحميل الكتالوج
+              </h3>
+
+              <p className="mt-1.5 max-w-md text-sm text-[#64748B]">
+                {productsError?.response?.data?.message ||
+                  "تحقّق من اتصالك بالإنترنت ثم أعد المحاولة."}
+              </p>
+
+              <button
+                type="button"
+                onClick={() => refetchProducts()}
+                disabled={isFetchingProducts}
+                className="mt-5 inline-flex items-center gap-2 rounded-xl border-[1.5px] border-[#121F3B] bg-[#F47929] px-5 py-2.5 text-sm font-bold text-white shadow-[-2px_2px_0_#121F3B] transition-colors hover:bg-[#e06819] disabled:cursor-not-allowed disabled:opacity-60"
+              >
+                <RotateCcw size={16} />
+                <span>
+                  {isFetchingProducts ? "جارٍ المحاولة..." : "إعادة المحاولة"}
+                </span>
+              </button>
+            </div>
+          ) : isLoadingProducts ? (
             <div className="grid grid-cols-1 gap-5 sm:grid-cols-2 xl:grid-cols-3">
               {Array.from({ length: 6 }).map((_, index) => (
                 <div
@@ -149,18 +279,20 @@ function CatalogPage() {
                 />
               ))}
             </div>
-          ) : sortedProducts.length === 0 ? (
+          ) : visibleProducts.length === 0 ? (
             <CatalogEmptyState onReset={handleResetFilters} />
           ) : (
             <div className="space-y-8">
               <ProductSection
-                title="باقات 3 ألعاب"
+                title="باقات الـ 3 ألعاب"
                 products={bundleProducts}
+                accentColor="#F47929"
               />
 
               <ProductSection
                 title="ألعاب استراتيجية"
                 products={strategyProducts}
+                accentColor="#8B5CF6"
               />
             </div>
           )}

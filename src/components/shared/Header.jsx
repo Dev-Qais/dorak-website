@@ -1,5 +1,5 @@
 import { useState, useEffect, useRef } from "react";
-import { NavLink } from "react-router-dom";
+import { NavLink, useNavigate } from "react-router-dom";
 import { FaUser, FaSignOutAlt, FaChevronDown } from "react-icons/fa";
 
 import Brand from "./Brand";
@@ -21,6 +21,7 @@ function Header() {
   const [searchValue, setSearchValue] = useState("");
 
   const accountRef = useRef(null);
+  const navigate = useNavigate();
 
   const cartCount = useCartStore((state) => state.items.length);
   const isAuthenticated = useAuthStore((state) => state.isAuthenticated);
@@ -49,9 +50,14 @@ function Header() {
     };
   }, []);
 
-  useEffect(() => {
+  // إغلاق قائمة الحساب عند تغيّر حالة تسجيل الدخول (تعديل الحالة أثناء الرسم
+  // بدل useEffect، وهو النمط الذي توصي به React لهذه الحالة).
+  const [wasAuthenticated, setWasAuthenticated] = useState(isAuthenticated);
+
+  if (wasAuthenticated !== isAuthenticated) {
+    setWasAuthenticated(isAuthenticated);
     setIsAccountOpen(false);
-  }, [isAuthenticated]);
+  }
 
   const closePanels = () => {
     setIsSearchOpen(false);
@@ -69,6 +75,22 @@ function Header() {
     setIsMenuOpen((current) => !current);
     setIsSearchOpen(false);
     setIsAccountOpen(false);
+  };
+
+  const submitSearch = (value) => {
+    const query = value.trim();
+
+    setSearchValue(query);
+    setIsSearchOpen(false);
+
+    navigate(
+      query ? `/catalog?q=${encodeURIComponent(query)}` : "/catalog",
+    );
+  };
+
+  const handleSearchSubmit = (event) => {
+    event.preventDefault();
+    submitSearch(searchValue);
   };
 
   const openCart = () => {
@@ -286,7 +308,7 @@ function Header() {
           <div className="mx-auto flex max-w-[1200px] flex-col gap-3 px-4 py-5 sm:px-6 lg:px-10">
             <form
               dir="rtl"
-              onSubmit={(event) => event.preventDefault()}
+              onSubmit={handleSearchSubmit}
               className="flex items-center gap-3 rounded-xl border border-navy/30 px-4 py-3 focus-within:border-orange"
             >
               <input
@@ -319,7 +341,7 @@ function Header() {
                 <button
                   key={item}
                   type="button"
-                  onClick={() => setSearchValue(item)}
+                  onClick={() => submitSearch(item)}
                   className="rounded-full border border-navy/15 px-3 py-1.5 text-navy transition-colors hover:border-orange hover:text-orange"
                 >
                   {item}

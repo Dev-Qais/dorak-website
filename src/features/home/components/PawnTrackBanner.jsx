@@ -3,7 +3,7 @@ import { motion, AnimatePresence } from "framer-motion";
 import { Sparkles, Dices, RotateCcw } from "lucide-react";
 
 import FeaturedGameCard from "./FeaturedGameCard";
-import { GAMES } from "./FeaturedGamesFan";
+import { GAMES } from "../data/featuredGames";
 
 function getCircularDelta(index, activeIndex, total) {
   let delta = index - activeIndex;

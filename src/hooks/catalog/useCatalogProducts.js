@@ -1,9 +1,14 @@
 import { useQuery } from "@tanstack/react-query";
-import { getCatalogProducts } from "../../api/catalog/getCatalogProducts";
+import { getAllCatalogProducts } from "../../api/catalog/getCatalogProducts";
 
-export function useCatalogProducts(filters) {
+/**
+ * مصدر واحد لكل منتجات الكتالوج، والفلترة والترتيب يتمّان في الواجهة
+ * حتى تبقى النتائج والأعداد الجانبية متّسقة.
+ */
+export function useCatalogProducts() {
   return useQuery({
-    queryKey: ["catalog-products", filters],
-    queryFn: () => getCatalogProducts(filters),
+    queryKey: ["catalog-products", "all"],
+    queryFn: getAllCatalogProducts,
+    staleTime: 5 * 60 * 1000,
   });
 }

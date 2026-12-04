@@ -1,7 +1,24 @@
-import { useRef } from "react";
 import { Vector2 } from "three";
 
 import { COLORS, PIP_LAYOUTS } from "../config/introConfig";
+
+// شكل ثابت لا يتغيّر بين الرسمات، لذلك يُبنى مرة واحدة على مستوى الوحدة.
+const CHESS_PROFILE = [
+  new Vector2(0, -0.42),
+  new Vector2(0.25, -0.42),
+  new Vector2(0.3, -0.36),
+  new Vector2(0.21, -0.28),
+  new Vector2(0.16, -0.12),
+  new Vector2(0.12, 0.03),
+  new Vector2(0.2, 0.16),
+  new Vector2(0.26, 0.24),
+  new Vector2(0.22, 0.3),
+  new Vector2(0.11, 0.3),
+  new Vector2(0.1, 0.38),
+  new Vector2(0.19, 0.43),
+  new Vector2(0.16, 0.48),
+  new Vector2(0, 0.48),
+];
 
 function FacePips({ value, rotation = [0, 0, 0] }) {
   return (
@@ -35,27 +52,10 @@ export function Dice({ objectRef }) {
 }
 
 export function ChessPiece({ objectRef }) {
-  const profile = useRef([
-    new Vector2(0, -0.42),
-    new Vector2(0.25, -0.42),
-    new Vector2(0.3, -0.36),
-    new Vector2(0.21, -0.28),
-    new Vector2(0.16, -0.12),
-    new Vector2(0.12, 0.03),
-    new Vector2(0.2, 0.16),
-    new Vector2(0.26, 0.24),
-    new Vector2(0.22, 0.3),
-    new Vector2(0.11, 0.3),
-    new Vector2(0.1, 0.38),
-    new Vector2(0.19, 0.43),
-    new Vector2(0.16, 0.48),
-    new Vector2(0, 0.48),
-  ]);
-
   return (
     <group ref={objectRef} scale={0}>
       <mesh>
-        <latheGeometry args={[profile.current, 36]} />
+        <latheGeometry args={[CHESS_PROFILE, 36]} />
         <meshBasicMaterial color={COLORS.navy} toneMapped={false} />
       </mesh>
 

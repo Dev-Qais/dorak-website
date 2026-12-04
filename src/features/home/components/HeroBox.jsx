@@ -1,5 +1,4 @@
-
-import React from "react";
+
 import { motion } from "framer-motion";
 import { INITIAL_MOTION_VARS } from "../hooks/useHeroAnimation";
 

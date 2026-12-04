@@ -1,15 +1,17 @@
 import { useLayoutEffect } from "react";
-import { useThree } from "@react-three/fiber";
+import { useStore, useThree } from "@react-three/fiber";
 import { MathUtils } from "three";
 
 import { CAMERA, getBreakpoint } from "../config/introConfig";
 
 function ResponsiveCamera() {
-  const camera = useThree((state) => state.camera);
+  const store = useStore();
   const width = useThree((state) => state.size.width);
   const height = useThree((state) => state.size.height);
 
   useLayoutEffect(() => {
+    const { camera } = store.getState();
+
     const { padding, elevation } = getBreakpoint(width);
 
     const aspect = width / Math.max(height, 1);
@@ -42,7 +44,7 @@ function ResponsiveCamera() {
     camera.fov = CAMERA.fov;
     camera.lookAt(0, targetY, 0);
     camera.updateProjectionMatrix();
-  }, [camera, width, height]);
+  }, [store, width, height]);
 
   return null;
 }

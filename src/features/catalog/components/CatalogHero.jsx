@@ -1,17 +1,14 @@
 import { useState } from "react";
+import { Link } from "react-router-dom";
 import { Search } from "lucide-react";
 
-function CatalogHero({ onSearch }) {
-  const [searchValue, setSearchValue] = useState("");
+function CatalogHero({ query = "", onSearch }) {
+  const [searchValue, setSearchValue] = useState(query);
 
   function handleSubmit(event) {
     event.preventDefault();
 
-    const query = searchValue.trim();
-
-    if (query) {
-      onSearch?.(query);
-    }
+    onSearch?.(searchValue.trim());
   }
 
   return (
@@ -23,6 +20,7 @@ function CatalogHero({ onSearch }) {
         relative isolate mx-auto grid
         min-h-[227px] w-full max-w-[988px]
         grid-cols-[1.35fr_0.9fr] items-center gap-4
+        lg:grid-cols-[1.55fr_0.85fr]
         overflow-hidden rounded-[20px]
         border-2 border-[#121F3B] bg-[#FFF2EB]
         px-8 py-6 shadow-[4px_4px_0_#121F3B]
@@ -31,24 +29,15 @@ function CatalogHero({ onSearch }) {
         max-sm:px-[18px] max-sm:py-3
       "
     >
-      {/* 1. طبقة النقشة على كامل خلفية البانر */}
       <div
         aria-hidden="true"
-        className="pointer-events-none absolute inset-0 z-0 opacity-[0.12]"
+        className="pointer-events-none absolute inset-0 z-0 bg-repeat opacity-100"
         style={{
-          backgroundImage: "url('public/assets/catalog/catalog-pattern.svg')",
-          backgroundRepeat: "repeat",
-          backgroundSize: "180px",
+          backgroundImage: "url('/assets/catalog/catalog-pattern.svg')",
+          backgroundSize: "auto",
         }}
       />
 
-      {/* 2. تدرّج ناعم خلف النص لزيادة وضوح القراءة */}
-      <div
-        aria-hidden="true"
-        className="pointer-events-none absolute inset-0 z-0 bg-gradient-to-l from-[#FFF2EB]/90 via-[#FFF2EB]/55 to-transparent"
-      />
-
-      {/* 3. عمود النص والبحث */}
       <div className="relative z-10 flex min-w-0 flex-col items-start">
         {/* Breadcrumb */}
         <nav
@@ -59,9 +48,9 @@ function CatalogHero({ onSearch }) {
             max-sm:mb-1.5 max-sm:text-[10px]
           "
         >
-          <a href="/" className="transition-colors hover:text-[#F47929]">
+          <Link to="/" className="transition-colors hover:text-[#F47929]">
             الرئيسية
-          </a>
+          </Link>
 
           <span aria-hidden="true">/</span>
 
@@ -70,34 +59,35 @@ function CatalogHero({ onSearch }) {
           </span>
         </nav>
 
-        {/* العنوان مع المثلث البرتقالي والوصف */}
         <div className="mb-4 max-sm:mb-2">
-          <div className="flex items-center gap-2.5">
+          <div className="w-fit">
+            <div className="flex items-center gap-2.5">
+              <img
+                src="/assets/catalog/hero-triangle.svg"
+                alt=""
+                aria-hidden="true"
+                className="h-[17px] w-[14px] shrink-0"
+              />
+              <h1
+                id="catalog-hero-title"
+                className="
+                  text-[28px] font-bold leading-[1.4]
+                  text-[#121F3B]
+                  max-sm:text-[18px] max-sm:leading-[1.3]
+                "
+              >
+                تصفّح الباقات والألعاب
+              </h1>
+            </div>
             <span
               aria-hidden="true"
-              className="
-                inline-block size-0 shrink-0
-                border-y-[7px] border-r-[11px]
-                border-y-transparent border-r-[#F47929]
-                max-sm:border-y-[5px] max-sm:border-r-[8px]
-              "
+              className="mt-1.5 block h-[5px] w-35 rounded-full bg-[#FBBF24]"
             />
-
-            <h1
-              id="catalog-hero-title"
-              className="
-                text-[28px] font-bold leading-[1.4]
-                text-[#121F3B]
-                max-sm:text-[18px] max-sm:leading-[1.3]
-              "
-            >
-              تصفّح الباقات والألعاب
-            </h1>
           </div>
 
           <p
             className="
-              mt-1.5 max-w-[440px]
+              mt-1.5 max-w-[650px] xl:whitespace-nowrap
               text-[14px] leading-[1.7] text-[#47546A]
               max-sm:hidden
             "
@@ -114,8 +104,8 @@ function CatalogHero({ onSearch }) {
           className="
             flex h-[46px] w-full max-w-[460px]
             items-center gap-3 rounded-[12px]
-            border border-[#121F3B]/20 bg-white
-            px-4 shadow-xs
+            border-2 border-[#121F3B] bg-white
+            px-4 shadow-[3px_3px_0_#121F3B]
             focus-within:border-[#F47929]
             focus-within:ring-2 focus-within:ring-[#F47929]/20
             max-sm:h-[42px] max-sm:max-w-none
@@ -152,7 +142,6 @@ function CatalogHero({ onSearch }) {
         </form>
       </div>
 
-      {/* 4. رسمة الألعاب ثلاثية الأبعاد */}
       <div
         aria-hidden="true"
         className="
@@ -161,7 +150,7 @@ function CatalogHero({ onSearch }) {
         "
       >
         <img
-          src="public/assets/catalog/catalog-hero-art.png"
+          src="/assets/catalog/catalog-hero-art.png"
           alt=""
           className="
             block max-h-[205px] w-full

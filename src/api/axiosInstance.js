@@ -5,6 +5,9 @@ import { refreshSession } from "./refreshApi";
 
 const BASE_URL = "https://dorakapi-production.up.railway.app/api/v1";
 
+// أصل الخادم نفسه، لأن الصور تأتي كمسارات نسبية مثل /uploads/x.webp
+export const MEDIA_BASE_URL = BASE_URL.replace("/api/v1", "");
+
 const axiosInstance = axios.create({
   baseURL: BASE_URL,
   headers: {

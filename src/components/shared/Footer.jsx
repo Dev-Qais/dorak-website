@@ -12,9 +12,9 @@ import Brand from "./Brand";
 const exploreLinks = [
   { label: "الرئيسية", to: "/" },
   { label: "كتالوج الألعاب", to: "/catalog" },
-  { label: "الباقات الأسبوعية", to: "/packages" },
+  { label: "الباقات الأسبوعية", to: "/catalog?type=bundle" },
   { label: "الألعاب الاستراتيجية المميزة", to: "/catalog" },
-  { label: "سهرات ومقاهي (B2B)", to: "/#business" },
+  { label: "سهرات ومقاهي (B2B)", to: "/cafes" },
 ];
 
 const guideLinks = [

@@ -83,6 +83,7 @@
   --color-orange: #f47929;
   --color-purple: #6d4092;
   --color-purple-light: #efe6f7;
+  --color-yellow: #ffc233;
 
   /* Neutral Colors */
   --color-white: #ffffff;
@@ -92,6 +93,7 @@
   /* Background Colors */
   --color-cream: #fff2eb;
   --color-surface: #ffffff;
+  --color-page: #fff8f4;
 
   /* Borders */
   --color-border-warm: #ead9ce;
