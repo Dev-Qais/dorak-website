@@ -61,7 +61,13 @@ function ProductDetailPage() {
     isFetching,
   } = useCatalogProduct(slug);
 
-  const { data: allProducts = [] } = useCatalogProducts();
+  const { data: productsData } = useCatalogProducts();
+
+  const allProducts = Array.isArray(productsData)
+    ? productsData
+    : Array.isArray(productsData?.items)
+      ? productsData.items
+      : [];
 
   useEffect(() => {
     window.scrollTo({ top: 0 });
@@ -173,7 +179,9 @@ function ProductDetailPage() {
                 className="inline-flex items-center justify-center gap-2 rounded-xl border-[1.5px] border-[#121F3B] bg-white px-5 py-2.5 text-sm font-bold text-[#121F3B] shadow-[-2px_2px_0_#121F3B] transition-colors hover:bg-[#FFF2EB] disabled:cursor-not-allowed disabled:opacity-60"
               >
                 <RotateCcw size={16} />
-                <span>{isFetching ? "جارٍ المحاولة..." : "إعادة المحاولة"}</span>
+                <span>
+                  {isFetching ? "جارٍ المحاولة..." : "إعادة المحاولة"}
+                </span>
               </button>
             )}
           </div>

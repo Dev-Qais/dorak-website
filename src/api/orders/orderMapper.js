@@ -1,3 +1,4 @@
+
 import { resolveMediaUrl } from "../catalog/catalogMapper";
 
 const GOVERNORATE_NAMES = {
@@ -19,10 +20,6 @@ export const ORDER_STATUS_LABELS = {
   Cancelled: "ملغى",
 };
 
-/**
- * يحوّل عناصر السلة إلى الشكل الذي يقبله الباك:
- * CartItemDto = { productId: uuid, type: "rent" | "buy" }
- */
 export const toOrderItems = (cartItems = []) =>
   cartItems
     .filter((item) => item.id)
@@ -31,10 +28,6 @@ export const toOrderItems = (cartItems = []) =>
       type: item.mode === "buy" ? "buy" : "rent",
     }));
 
-/**
- * استجابة POST /orders و GET /orders/me/{id} غير موثّقة في Swagger،
- * لذلك نقرأ الحقول المحتملة بمرونة بدل الاعتماد على اسم واحد.
- */
 export const mapOrder = (data = {}) => {
   const rawItems = Array.isArray(data.items)
     ? data.items
@@ -42,41 +35,52 @@ export const mapOrder = (data = {}) => {
       ? data.orderItems
       : [];
 
+  const governorate = data.governorate || data.user?.governorate || "";
+
   return {
     id: data.id || data.orderId || "",
     reference:
       data.orderNumber || data.reference || data.code || data.id || "",
+    kind: data.kind || "",
+    orderType: data.orderType || "",
+    orderSource: data.orderSource || "",
     status: data.status || "Pending_Contact",
     statusLabel: ORDER_STATUS_LABELS[data.status] || "بانتظار التواصل",
     createdAt: data.createdAt || data.created_at || null,
     addressDetails: data.addressDetails || data.address || "",
-    governorate: data.governorate || data.user?.governorate || "",
-    governorateLabel: governorateName(data.governorate || data.user?.governorate),
+    governorate,
+    governorateLabel: governorateName(governorate),
     customerName:
       data.customerName ||
       [data.user?.firstName, data.user?.lastName].filter(Boolean).join(" "),
-    customerPhone: data.customerPhone || data.user?.phone || "",
+    customerPhone: data.phone || data.customerPhone || data.user?.phone || "",
+    paymentMethod: data.paymentMethod || "",
     deliveryFee: Number(data.deliveryFee ?? data.shippingFee ?? 0),
     subtotal: Number(data.subtotal ?? data.itemsTotal ?? 0),
-    total: Number(data.total ?? data.grandTotal ?? data.totalAmount ?? 0),
+    total: Number(
+      data.grandTotal ?? data.total ?? data.totalAmount ?? 0,
+    ),
+    canBuyAfterTrial: Boolean(data.canBuyAfterTrial),
+    relatedOrderId: data.relatedOrderId || null,
+
     items: rawItems.map((item) => ({
       id: item.id || item.productId || "",
       productId: item.productId || item.product?.id || "",
-      name: item.name || item.product?.name || "",
+      packageGameId: item.packageGameId || null,
+      name: item.title || item.name || item.product?.name || "",
       slug: item.slug || item.product?.slug || "",
       type: item.type === "buy" ? "buy" : "rent",
-      price: Number(item.price ?? item.unitPrice ?? 0),
+      price: Number(item.unitPrice ?? item.price ?? 0),
       image: resolveMediaUrl(
-        item.image || item.imageUrl || item.product?.images?.[0],
+        item.cover || item.image || item.imageUrl || item.product?.images?.[0],
       ),
       productType: item.productType || item.product?.productType || "",
     })),
   };
 };
 
-/** استجابة POST /cart/quote غير موثّقة أيضاً، فنقرأها بحذر. */
 export const mapQuote = (data = {}) => ({
   subtotal: Number(data.subtotal ?? data.itemsTotal ?? 0),
   deliveryFee: Number(data.deliveryFee ?? data.shippingFee ?? 0),
-  total: Number(data.total ?? data.grandTotal ?? data.totalAmount ?? 0),
+  total: Number(data.grandTotal ?? data.total ?? data.totalAmount ?? 0),
 });

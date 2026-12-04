@@ -1,10 +1,12 @@
 import { MEDIA_BASE_URL } from "../axiosInstance";
 
-// صور الـ API تأتي كمسارات نسبية مثل /uploads/x.webp
 export const resolveMediaUrl = (path) => {
   if (!path) return null;
 
-  if (/^(https?:)?\/\//i.test(path) || path.startsWith("data:")) {
+  if (
+    /^(https?:)?\/\//i.test(path) ||
+    path.startsWith("data:")
+  ) {
     return path;
   }
 
@@ -12,6 +14,8 @@ export const resolveMediaUrl = (path) => {
 };
 
 const mapPackageGame = (game = {}) => ({
+  id: game.id ?? null,
+  slug: game.slug || "",
   slot: game.slot ?? null,
   name: game.name || "",
   description: game.description || "",
@@ -36,7 +40,9 @@ export const mapCatalogProduct = (item) => {
   const gameImages = games.map((game) => game.image).filter(Boolean);
 
   const bundleImages =
-    gameImages.length > 0 ? gameImages.slice(0, 3) : images.slice(0, 3);
+    gameImages.length > 0
+      ? gameImages.slice(0, 3)
+      : images.slice(0, 3);
 
   return {
     id: item.id,
@@ -44,8 +50,11 @@ export const mapCatalogProduct = (item) => {
     type: isPackage ? "bundle" : "strategy",
     name: item.name,
     description: item.description || "",
-    // قائمة المنتجات لا ترجع معرّف التصنيف، لذلك الـ slug هو المفتاح الموحّد.
-    categoryId: item.category?.id || item.categoryId || item.category?.slug || "",
+    categoryId:
+      item.category?.id ||
+      item.categoryId ||
+      item.category?.slug ||
+      "",
     categorySlug: item.category?.slug || "",
     categoryName: item.category?.name || "",
     cover,

@@ -16,6 +16,7 @@ import NotFoundPage from "../features/misc/pages/NotFoundPage";
 
 import GuestRoute from "./GuestRoute";
 import ProtectedRoute from "./ProtectedRoute";
+import OrderDetailsPage from "../features/account/pages/OrderDetailsPage";
 
 function AppRouter() {
   return (
@@ -47,6 +48,7 @@ function AppRouter() {
           />
           <Route path="/account" element={<AccountPage />} />
           <Route path="/account/orders" element={<OrdersPage />} />
+          <Route path="/account/orders/:id" element={<OrderDetailsPage />} />
         </Route>
 
         {/* Fallback */}
