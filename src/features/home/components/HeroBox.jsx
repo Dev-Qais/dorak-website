@@ -1,13 +1,25 @@
-
+
+
 import { motion } from "framer-motion";
 import { INITIAL_MOTION_VARS } from "../hooks/useHeroAnimation";
 
 import leftFaceImg from "../../../assets/icons/left.png";
 import rightFaceImg from "../../../assets/icons/right.png";
 import lidOuterImg from "../../../assets/icons/above.png";
-import cover1Img from "../../../assets/icons/cover1.jpg";
+import cover1Img from "../../../assets/icons/cover1.png";
 import cover2Img from "../../../assets/icons/cover2.png";
-import cover3Img from "../../../assets/icons/cover3.jpg";
+import cover3Img from "../../../assets/icons/cover3.png";
+
+/**
+ * كلاسات موحّدة لصور أوجه الصندوق (right.png / left.png / above.png).
+ * الصور الآن مربّعة ومستقيمة، والإمالة تأتي من تحويل الـ3D على المكعّب نفسه
+ * (rotateY/rotateX + perspective)، لذلك لا نضيف أي skew على الصورة.
+ * - size-full + object-cover: تملأ الوجه 144×144 بالضبط دون خروج عن حدوده.
+ * - transform-gpu + backface-visibility: حواف ناعمة وعدم تكسّر أثناء الدوران.
+ */
+const FACE_IMAGE_CLASS =
+  `size-full select-none object-cover object-center transform-gpu
+   [backface-visibility:hidden] [-webkit-backface-visibility:hidden]`;
 
 export function HeroBox({ boxMotion, lidMotion, coversMotion }) {
   return (
@@ -37,7 +49,8 @@ export function HeroBox({ boxMotion, lidMotion, coversMotion }) {
           >
             <img
               alt="DORAK Box Front"
-              className="size-full object-cover"
+              draggable={false}
+              className={FACE_IMAGE_CLASS}
               src={rightFaceImg}
             />
           </div>
@@ -58,7 +71,8 @@ export function HeroBox({ boxMotion, lidMotion, coversMotion }) {
           >
             <img
               alt=""
-              className="size-full object-cover"
+              draggable={false}
+              className={FACE_IMAGE_CLASS}
               src={rightFaceImg}
             />
           </div>
@@ -79,7 +93,8 @@ export function HeroBox({ boxMotion, lidMotion, coversMotion }) {
           >
             <img
               alt="DORAK Box Side"
-              className="size-full object-cover"
+              draggable={false}
+              className={FACE_IMAGE_CLASS}
               src={leftFaceImg}
             />
             <div className="absolute inset-[-2px] bg-[#121f3b] opacity-[0.12]" />
@@ -101,7 +116,8 @@ export function HeroBox({ boxMotion, lidMotion, coversMotion }) {
           >
             <img
               alt=""
-              className="size-full object-cover"
+              draggable={false}
+              className={FACE_IMAGE_CLASS}
               src={rightFaceImg}
             />
           </div>
@@ -140,7 +156,8 @@ export function HeroBox({ boxMotion, lidMotion, coversMotion }) {
           >
             <img
               alt="DORAK Box Lid"
-              className="size-full object-cover"
+              draggable={false}
+              className={FACE_IMAGE_CLASS}
               src={lidOuterImg}
             />
           </div>

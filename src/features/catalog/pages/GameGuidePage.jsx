@@ -13,55 +13,17 @@ import {
   Users,
   Clock,
   Smiley,
-  Strategy,
   ShareNetwork,
-  Fire,
-  ShieldCheck,
+  CheckCircle,
+  Info,
   WhatsappLogo,
-  Plus,
-  Minus,
   YoutubeLogo,
   VideoCameraSlash,
 } from "@phosphor-icons/react";
 
 import { useCatalogProduct } from "../../../hooks/catalog/useCatalogProduct";
+import { useProductBox } from "../../../hooks/catalog/useProductBox";
 import { getVideoLinks } from "../../../utils/youtube";
-
-const GUIDE_STEPS = [
-  {
-    title: "وزّع الأدوار بسرية:",
-    description:
-      "يوزّع الراوي بطاقة دور واحدة لكل لاعب (مافيا، محقق، طبيب، مواطن) دون أن يكشفها أحد.",
-  },
-  {
-    title: "مرحلة الليل (إغلاق العيون):",
-    description:
-      "يغلق الجميع عيونهم، ثم تستيقظ المافيا لاختيار ضحية، يليها الطبيب للحماية والمحقق للتحري.",
-  },
-  {
-    title: "مرحلة النهار (النقاش والتصويت):",
-    description:
-      "يستيقظ الجميع لمعرفة ما حدث، ويتناقشون للتصويت وإخراج الشخص المشتبه به.",
-  },
-];
-
-const FAQS = [
-  {
-    question: "هل يمكن للطبيب حماية نفسه؟",
-    answer:
-      "نعم، يحق للطبيب حماية نفسه ليلة واحدة فقط، لكن لا يمكنه حماية نفس الشخص ليلتين متتاليتين.",
-  },
-  {
-    question: "ماذا يفعل اللاعب بعد خروجه من الجولة؟",
-    answer:
-      "يمكن للاعب متابعة الجولة كمشاهد دون التدخل في مجرياتها أو التأثير على قرارات اللاعبين.",
-  },
-  {
-    question: "كم عدد أفراد المافيا حسب عدد اللاعبين؟",
-    answer:
-      "يعتمد عدد أفراد المافيا على عدد اللاعبين المشاركين، ويُفضّل الاتفاق على توزيع الأدوار قبل بداية الجولة.",
-  },
-];
 
 function formatNumber(value) {
   return new Intl.NumberFormat("ar-SY").format(value || 0);
@@ -82,21 +44,35 @@ function SectionTitle({ children }) {
   );
 }
 
+/**
+ * صفحة دليل اللعب (دليل QR).
+ *
+ * مصدر بيانات الدليل: GET /box/{slug} عبر useProductBox —
+ * وهو المسار المخصّص في السواغر (وسم Box) ويُرجع:
+ *  - لعبة فردية: rulesVideoUrl + guideText + componentsChecklist.
+ *  - باقة: games[] وكل لعبة بعنوانها وفيديو قواعدها وخطواتها وجرد قطعها.
+ *
+ * بيانات المواصفات (العمر/الوقت/عدد اللاعبين) تأتي من GET /products/{slug}
+ * عبر useCatalogProduct، لأن مسار /box لا يُرسلها.
+ */
 function GameGuidePage() {
   const { slug } = useParams();
   const location = useLocation();
   const [searchParams] = useSearchParams();
 
   const [isVideoPlaying, setIsVideoPlaying] = useState(false);
-  const [openFaq, setOpenFaq] = useState(0);
+  // بعض صور /uploads محذوفة من الخادم، فنحفظ الرابط الفاشل ونعرض البديل بدل أيقونة الصورة المكسورة.
+  const [brokenImage, setBrokenImage] = useState(null);
 
   const {
-    data: product,
-    isLoading,
-    isError,
-  } = useCatalogProduct(slug);
+    data: box,
+    isLoading: isBoxLoading,
+    isError: isBoxError,
+  } = useProductBox(slug);
 
-  const games = product?.games || [];
+  const { data: product } = useCatalogProduct(slug);
+
+  const games = box?.games || [];
 
   // اللعبة المختارة تأتي إمّا من حالة التنقّل (البطاقة داخل صفحة الباقة) أو من ?game= في الرابط (مثل QR).
   const stateIndex = Number.parseInt(location.state?.gameIndex, 10);
@@ -113,33 +89,45 @@ function GameGuidePage() {
       ? Math.min(Math.max(requestedIndex, 0), games.length - 1)
       : 0;
 
-  const isBundle = product?.type === "bundle" && games.length > 0;
-  const selectedGame = isBundle ? games[gameIndex] : product;
+  const isBundle =
+    (box?.isBundle || product?.type === "bundle") && games.length > 0;
 
-  const gameName = selectedGame?.name || product?.name || "اللعبة";
+  // في الباقة يكون المصدر هو اللعبة المختارة، وفي اللعبة الفردية جذر البوكس.
+  const guideSource = isBundle ? games[gameIndex] : box;
 
-  // في الباقات نأخذ فيديو اللعبة المختارة تحديداً، ولا نرجع لفيديو الباقة إلا للمنتج المفرد.
+  const gameName =
+    guideSource?.name || box?.name || product?.name || "اللعبة";
+
+  const gameDescription = isBundle ? guideSource?.description || "" : "";
+
+  const guideSteps = guideSource?.guideSteps || [];
+  const components = guideSource?.components || [];
+
+  // في الباقات نأخذ فيديو اللعبة المختارة تحديداً، ولا نرجع لفيديو المنتج إلا للعبة الفردية.
   const videoUrl = isBundle
-    ? selectedGame?.rulesVideoUrl || null
-    : product?.rulesVideoUrl || null;
+    ? guideSource?.rulesVideoUrl || null
+    : box?.rulesVideoUrl || product?.rulesVideoUrl || null;
 
   const { embedUrl, watchUrl, isYouTube } = getVideoLinks(videoUrl);
   const hasVideo = Boolean(watchUrl);
 
   const gameImage =
-    selectedGame?.image ||
-    selectedGame?.cover ||
+    guideSource?.image ||
+    product?.games?.[gameIndex]?.image ||
     product?.cover ||
     null;
 
-  const productPath = product
-    ? `/catalog/${encodeURIComponent(product.slug || product.id)}`
-    : `/catalog/${encodeURIComponent(slug || "")}`;
+  const showGameImage = Boolean(gameImage) && brokenImage !== gameImage;
 
-  const playersMin = product?.playersMin || 1;
+  const productPath = `/catalog/${encodeURIComponent(
+    product?.slug || box?.slug || slug || "",
+  )}`;
+
+  const playersMin = product?.playersMin || 0;
   const playersMax = product?.playersMax || playersMin;
-  const playTime = selectedGame?.playTime || product?.playTime || 0;
-  const ageMin = selectedGame?.ageMin || product?.ageMin || 0;
+  const playTime = product?.playTime || 0;
+  const ageMin = product?.ageMin || 0;
+  const hasSpecs = Boolean(playersMin || playTime || ageMin);
 
   const handleShare = async () => {
     const shareData = {
@@ -166,30 +154,41 @@ function GameGuidePage() {
       dir="rtl"
       className="mx-auto min-h-[65vh] w-full max-w-[1080px] px-4 pb-10 pt-5 sm:px-6 sm:pb-12 lg:px-5 lg:pt-6"
     >
-      {isLoading ? (
+      {isBoxLoading ? (
         <div className="space-y-6">
           <div className="h-10 animate-pulse rounded-xl bg-[#FFF2EB]" />
           <div className="h-12 animate-pulse rounded-xl bg-[#FFF2EB]" />
           <div className="aspect-[2.48] animate-pulse rounded-2xl bg-[#FFF2EB]" />
           <div className="h-60 animate-pulse rounded-2xl bg-[#FFF2EB]" />
         </div>
-      ) : isError || !product ? (
+      ) : isBoxError || !box ? (
         <section className="rounded-2xl border-2 border-[#121F3B] bg-white p-8 text-center shadow-[3px_3px_0_#121F3B]">
           <h1 className="text-xl font-extrabold text-[#121F3B]">
-            تعذّر تحميل دليل اللعبة
+            لا يوجد دليل لعب متاح لهذا المنتج
           </h1>
 
-          <p className="mt-2 text-sm text-[#64748B]">
-            ارجع إلى الكتالوج واختر المنتج مجدداً.
+          <p className="mt-2 text-sm leading-7 text-[#64748B]">
+            لم يُضَف دليل اللعب في لوحة التحكم بعد، أو تعذّر الوصول إليه
+            حالياً. يمكنك الرجوع إلى صفحة المنتج ومحاولة ذلك لاحقاً.
           </p>
 
-          <Link
-            to="/catalog"
-            className="mt-5 inline-flex items-center gap-2 rounded-lg bg-[#F47929] px-5 py-3 text-sm font-bold text-white transition-colors hover:bg-[#e5681c]"
-          >
-            العودة إلى الكتالوج
-            <ArrowLeft size={16} weight="bold" />
-          </Link>
+          <div className="mt-5 flex flex-wrap items-center justify-center gap-3">
+            <Link
+              to={productPath}
+              className="inline-flex items-center gap-2 rounded-lg bg-[#F47929] px-5 py-3 text-sm font-bold text-white transition-colors hover:bg-[#e5681c]"
+            >
+              العودة للعبة
+              <ArrowRight size={16} weight="bold" />
+            </Link>
+
+            <Link
+              to="/catalog"
+              className="inline-flex items-center gap-2 rounded-lg border border-[#121F3B] bg-white px-5 py-3 text-sm font-bold text-[#121F3B] transition-colors hover:border-[#F47929] hover:text-[#F47929]"
+            >
+              العودة إلى الكتالوج
+              <ArrowLeft size={16} weight="bold" />
+            </Link>
+          </div>
         </section>
       ) : (
         <>
@@ -225,33 +224,43 @@ function GameGuidePage() {
               كيف تلعب: {gameName}
             </h1>
 
-            {product.type === "bundle" && games.length > 1 && (
+            {isBundle && games.length > 1 && (
               <p className="mt-2 text-xs text-[#64748B]">
-                اللعبة {gameIndex + 1} من {games.length} في الباقة
+                اللعبة {gameIndex + 1} من {games.length} في باقة{" "}
+                {box.name || product?.name}
               </p>
             )}
 
-            <div className="mt-4 flex flex-wrap items-center gap-2">
-              <div className="inline-flex items-center gap-2 rounded-lg border border-[#F0DCD0] bg-[#FFF8F4] px-3 py-2 text-[11px] font-bold text-[#121F3B]">
-                <Strategy size={15} className="text-[#F47929]" />
-                الصعوبة: خفيفة
-              </div>
+            {gameDescription && (
+              <p className="mt-3 max-w-[760px] text-[11px] leading-6 text-[#475569] sm:text-xs sm:leading-7">
+                {gameDescription}
+              </p>
+            )}
 
-              <div className="inline-flex items-center gap-2 rounded-lg border border-[#F0DCD0] bg-[#FFF8F4] px-3 py-2 text-[11px] font-bold text-[#121F3B]">
-                <Smiley size={15} className="text-[#F47929]" />
-                +{formatNumber(ageMin)} سنوات
-              </div>
+            {hasSpecs && (
+              <div className="mt-4 flex flex-wrap items-center gap-2">
+                {ageMin > 0 && (
+                  <div className="inline-flex items-center gap-2 rounded-lg border border-[#F0DCD0] bg-[#FFF8F4] px-3 py-2 text-[11px] font-bold text-[#121F3B]">
+                    <Smiley size={15} className="text-[#F47929]" />+
+                    {formatNumber(ageMin)} سنوات
+                  </div>
+                )}
 
-              <div className="inline-flex items-center gap-2 rounded-lg border border-[#F0DCD0] bg-[#FFF8F4] px-3 py-2 text-[11px] font-bold text-[#121F3B]">
-                <Clock size={15} className="text-[#F47929]" />
-                {formatNumber(playTime)} دقيقة
-              </div>
+                {playTime > 0 && (
+                  <div className="inline-flex items-center gap-2 rounded-lg border border-[#F0DCD0] bg-[#FFF8F4] px-3 py-2 text-[11px] font-bold text-[#121F3B]">
+                    <Clock size={15} className="text-[#F47929]" />
+                    {formatNumber(playTime)} دقيقة
+                  </div>
+                )}
 
-              <div className="inline-flex items-center gap-2 rounded-lg border border-[#F0DCD0] bg-[#FFF8F4] px-3 py-2 text-[11px] font-bold text-[#121F3B]">
-                <Users size={15} className="text-[#F47929]" />
-                {getPlayersLabel(playersMin, playersMax)}
+                {playersMin > 0 && (
+                  <div className="inline-flex items-center gap-2 rounded-lg border border-[#F0DCD0] bg-[#FFF8F4] px-3 py-2 text-[11px] font-bold text-[#121F3B]">
+                    <Users size={15} className="text-[#F47929]" />
+                    {getPlayersLabel(playersMin, playersMax)}
+                  </div>
+                )}
               </div>
-            </div>
+            )}
           </header>
 
           {/* Video Card */}
@@ -289,16 +298,18 @@ function GameGuidePage() {
                   </h2>
 
                   <p className="text-[11px] leading-6 text-white/70 sm:text-xs">
-                    تابع الخطوات المكتوبة بالأسفل لتحضير {gameName} والبدء
-                    بالجولة، وسنضيف الفيديو قريباً.
+                    {guideSteps.length > 0
+                      ? `تابع الخطوات المكتوبة بالأسفل لتحضير ${gameName} والبدء بالجولة، وسنضيف الفيديو قريباً.`
+                      : `سنضيف فيديو شرح قواعد ${gameName} قريباً.`}
                   </p>
                 </div>
               ) : (
                 <>
-                  {gameImage ? (
+                  {showGameImage ? (
                     <img
                       src={gameImage}
                       alt={gameName}
+                      onError={() => setBrokenImage(gameImage)}
                       className="relative z-10 h-[230px] w-auto max-w-[75%] rounded-lg object-contain sm:h-[300px] lg:h-[350px]"
                     />
                   ) : (
@@ -333,11 +344,7 @@ function GameGuidePage() {
 
             <div className="flex min-h-[48px] flex-wrap items-center justify-between gap-3 bg-[#182746] px-4 py-3 text-white">
               <div className="flex flex-wrap items-center gap-2">
-                <span className="rounded-full bg-white/15 px-2.5 py-1 font-english text-[10px] font-bold">
-                  01:15
-                </span>
-
-                {hasVideo && (
+                {hasVideo ? (
                   <a
                     href={watchUrl}
                     target="_blank"
@@ -355,6 +362,10 @@ function GameGuidePage() {
                       مشاهدة على يوتيوب
                     </span>
                   </a>
+                ) : (
+                  <span className="rounded-full bg-white/15 px-2.5 py-1 text-[10px] font-bold">
+                    الشرح المكتوب فقط
+                  </span>
                 )}
               </div>
 
@@ -376,125 +387,76 @@ function GameGuidePage() {
             </p>
           )}
 
-          {/* Setup Steps */}
+          {/* Guide Steps — guideText القادم من GET /box/{slug} */}
           <section className="mt-6 sm:mt-7">
-            <SectionTitle>تحضير اللعبة في 3 خطوات</SectionTitle>
+            <SectionTitle>
+              {guideSteps.length > 1
+                ? `خطوات اللعب في ${formatNumber(guideSteps.length)} خطوات`
+                : "خطوات اللعب"}
+            </SectionTitle>
 
-            <ol className="mt-4 space-y-3">
-              {GUIDE_STEPS.map((step, index) => (
-                <li
-                  key={step.title}
-                  className="flex min-h-[76px] items-center gap-3 rounded-xl border border-[#F0DCD0] bg-[#FFF8F4] px-4 py-3 sm:px-5"
-                >
-                  <div className="flex size-7 shrink-0 items-center justify-center rounded-full border border-[#F47929] bg-white font-english text-xs font-bold text-[#F47929]">
-                    {index + 1}
-                  </div>
-
-                  <div className="min-w-0 flex-1">
-                    <h3 className="text-xs font-extrabold text-[#121F3B] sm:text-sm">
-                      {step.title}
-                    </h3>
-
-                    <p className="mt-1 text-[11px] leading-5 text-[#475569] sm:text-xs sm:leading-6">
-                      {step.description}
-                    </p>
-                  </div>
-                </li>
-              ))}
-            </ol>
-          </section>
-
-          {/* How To Win */}
-          <section className="mt-6 sm:mt-7">
-            <SectionTitle>كيف تفوز في الجولة؟</SectionTitle>
-
-            <div className="mt-4 grid grid-cols-1 gap-3 sm:grid-cols-2">
-              <article className="rounded-xl border border-[#F0D0BE] bg-white p-4">
-                <h3 className="flex items-center gap-2 text-xs font-extrabold text-[#121F3B] sm:text-sm">
-                  <Fire size={17} weight="fill" className="text-[#F47929]" />
-                  فوز المافيا
-                </h3>
-
-                <p className="mt-2 text-[11px] leading-6 text-[#475569] sm:text-xs">
-                  تفوز المافيا فور تساوي عدد أعضائها المتبقين مع عدد المواطنين
-                  في الطاولة.
-                </p>
-              </article>
-
-              <article className="rounded-xl border border-[#F0D0BE] bg-white p-4">
-                <h3 className="flex items-center gap-2 text-xs font-extrabold text-[#121F3B] sm:text-sm">
-                  <ShieldCheck
-                    size={17}
-                    weight="bold"
-                    className="text-[#6D4092]"
-                  />
-                  فوز المواطنين
-                </h3>
-
-                <p className="mt-2 text-[11px] leading-6 text-[#475569] sm:text-xs">
-                  ينجح المواطنون إذا تمكّنوا من كشف وإخراج جميع أفراد المافيا
-                  عبر التصويت النهاري.
-                </p>
-              </article>
-            </div>
-          </section>
-
-          {/* FAQ */}
-          <section className="mt-6 sm:mt-7">
-            <SectionTitle>أسئلة سريعة أثناء اللعب</SectionTitle>
-
-            <div className="mt-4 space-y-3">
-              {FAQS.map((faq, index) => {
-                const isOpen = openFaq === index;
-
-                return (
-                  <article
-                    key={faq.question}
-                    className={`overflow-hidden rounded-xl border-2 border-[#121F3B] transition-shadow ${
-                      isOpen
-                        ? "bg-[#FFF8F4] shadow-[3px_3px_0_#F47929]"
-                        : "bg-white shadow-[3px_3px_0_#121F3B]"
-                    }`}
+            {guideSteps.length > 0 ? (
+              <ol className="mt-4 space-y-3">
+                {guideSteps.map((step, index) => (
+                  <li
+                    key={`${index}-${step.slice(0, 24)}`}
+                    className="flex min-h-[76px] items-center gap-3 rounded-xl border border-[#F0DCD0] bg-[#FFF8F4] px-4 py-3 sm:px-5"
                   >
-                    <button
-                      type="button"
-                      onClick={() =>
-                        setOpenFaq(isOpen ? -1 : index)
-                      }
-                      aria-expanded={isOpen}
-                      className="flex min-h-[66px] w-full items-center justify-between gap-4 px-4 py-3 text-right sm:px-5"
-                    >
-                      <span className="min-w-0 flex-1 text-xs font-extrabold leading-6 text-[#121F3B] sm:text-sm">
-                        {faq.question}
-                      </span>
+                    <div className="flex size-7 shrink-0 items-center justify-center rounded-full border border-[#F47929] bg-white font-english text-xs font-bold text-[#F47929]">
+                      {index + 1}
+                    </div>
 
-                      <span
-                        className={`flex size-[30px] shrink-0 items-center justify-center rounded-full border-[1.5px] border-[#121F3B] ${
-                          isOpen
-                            ? "bg-[#F47929] text-[#121F3B]"
-                            : "bg-[#FFF2EB] text-[#121F3B]"
-                        }`}
-                      >
-                        {isOpen ? (
-                          <Minus size={16} weight="bold" />
-                        ) : (
-                          <Plus size={16} weight="bold" />
-                        )}
-                      </span>
-                    </button>
+                    <div className="min-w-0 flex-1">
+                      <p className="whitespace-pre-line text-[11px] font-bold leading-6 text-[#475569] sm:text-xs sm:leading-7">
+                        {step}
+                      </p>
+                    </div>
+                  </li>
+                ))}
+              </ol>
+            ) : (
+              <div className="mt-4 flex items-start gap-2 rounded-xl border border-[#F0DCD0] bg-[#FFF8F4] px-4 py-4">
+                <Info
+                  size={17}
+                  weight="bold"
+                  className="mt-0.5 shrink-0 text-[#F47929]"
+                />
 
-                    {isOpen && (
-                      <div className="px-4 pb-4 sm:px-5">
-                        <p className="text-[11px] leading-6 text-[#475569] sm:text-xs">
-                          {faq.answer}
-                        </p>
-                      </div>
-                    )}
-                  </article>
-                );
-              })}
-            </div>
+                <p className="text-[11px] leading-6 text-[#475569] sm:text-xs">
+                  لم تُضَف خطوات اللعب المكتوبة لـ {gameName} في لوحة التحكم
+                  بعد.
+                  {hasVideo
+                    ? " يمكنك الاعتماد على فيديو شرح القواعد بالأعلى."
+                    : " تواصل معنا عبر واتساب وسنشرح لك القواعد."}
+                </p>
+              </div>
+            )}
           </section>
+
+          {/* Components Checklist — componentsChecklist القادم من GET /box/{slug} */}
+          {components.length > 0 && (
+            <section className="mt-6 sm:mt-7">
+              <SectionTitle>
+                تأكّد من قطع {isBundle ? "اللعبة" : "العلبة"} قبل البدء
+              </SectionTitle>
+
+              <ul className="mt-4 grid grid-cols-1 gap-2 sm:grid-cols-2">
+                {components.map((item, index) => (
+                  <li
+                    key={`${index}-${item}`}
+                    className="flex items-center gap-2 rounded-xl border-[1.5px] border-[#EAD7C9] bg-[#FFF9F5] px-3 py-2.5 text-[11px] font-bold text-[#121F3B] sm:text-xs"
+                  >
+                    <CheckCircle
+                      size={16}
+                      weight="bold"
+                      className="shrink-0 text-[#F47929]"
+                    />
+                    <span className="min-w-0 break-words">{item}</span>
+                  </li>
+                ))}
+              </ul>
+            </section>
+          )}
 
           {/* Booking CTA */}
           <section className="mt-7 flex flex-col gap-4 rounded-xl border-2 border-[#121F3B] bg-[#FFF2EB] p-4 shadow-[3px_3px_0_#121F3B] sm:flex-row sm:items-center sm:justify-between sm:px-5 sm:py-4">
@@ -512,7 +474,7 @@ function GameGuidePage() {
               to={productPath}
               className="inline-flex shrink-0 items-center justify-center gap-2 rounded-lg bg-[#F47929] px-4 py-3 text-xs font-extrabold text-white transition-colors hover:bg-[#e5681c]"
             >
-              احجز الباقة الآن
+              {isBundle ? "احجز الباقة الآن" : "احجز اللعبة الآن"}
               <ArrowLeft size={16} weight="bold" />
             </Link>
           </section>

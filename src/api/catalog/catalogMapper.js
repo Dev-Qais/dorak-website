@@ -1,6 +1,7 @@
 
 import { MEDIA_BASE_URL } from "../axiosInstance";
 import { resolveAvailability } from "./availability";
+import { parseGuideSteps, toChecklist } from "../../utils/guideText";
 
 export const resolveMediaUrl = (path) => {
   if (!path) return null;
@@ -15,6 +16,10 @@ export const resolveMediaUrl = (path) => {
 const mapPackageGame = (game = {}) => {
   const image = resolveMediaUrl(game.cover || game.imageUrl);
 
+  // حقول الدليل تأتي من GET /box/{slug}؛ تفاصيل المنتج لا تُرسلها،
+  // فنُطبّعها هنا لتكون متاحة بالشكل نفسه من أي مصدر.
+  const guideText = game.guideText || "";
+
   return {
     id: game.id ?? null,
     slug: game.slug || "",
@@ -24,6 +29,9 @@ const mapPackageGame = (game = {}) => {
     image,
     cover: image,
     rulesVideoUrl: game.rulesVideoUrl || null,
+    guideText,
+    guideSteps: parseGuideSteps(guideText),
+    components: toChecklist(game.componentsChecklist),
     singlePurchasePrice: Number(game.singlePurchasePrice ?? 0),
   };
 };
@@ -67,6 +75,9 @@ export const mapCatalogProduct = (item) => {
     images: images.length > 0 ? images : cover ? [cover] : [],
     bundleImages,
     rulesVideoUrl: item.rulesVideoUrl || null,
+    guideText: item.guideText || "",
+    guideSteps: parseGuideSteps(item.guideText || ""),
+    components: toChecklist(item.componentsChecklist),
     playTime: Number(item.playTime ?? 0),
     playersMin: Number(item.playersMin ?? 1),
     playersMax: Number(item.playersMax ?? 1),
