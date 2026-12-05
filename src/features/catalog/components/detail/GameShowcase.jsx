@@ -1,4 +1,16 @@
-import { CaretLeft, CaretRight, Clock, Package, Sparkle, Stack, User, Users } from "@phosphor-icons/react";
+import {
+  CaretLeft,
+  CaretRight,
+  Clock,
+  Hourglass,
+  Package,
+  Sparkle,
+  Stack,
+  User,
+  Users,
+} from "@phosphor-icons/react";
+
+import { isProductAvailable } from "../../../../api/catalog/availability";
 
 const CHIP = "inline-flex items-center gap-1.5 rounded-xl border-[1.5px] border-[#EAD7C9] bg-[#FFF9F5] px-3 py-1.5 text-[12px] font-bold text-black";
 
@@ -12,6 +24,7 @@ function GameShowcase({ product, entries = [], activeIndex = 0, onChange }) {
   const total = entries.length;
   const active = entries[activeIndex];
   const isBundle = product.type === "bundle";
+  const isAvailable = isProductAvailable(product);
 
   function goTo(nextIndex) {
     if (total === 0) return;
@@ -42,7 +55,7 @@ function GameShowcase({ product, entries = [], activeIndex = 0, onChange }) {
             src={active.image}
             alt={active.name}
             className={`relative z-10 max-h-[240px] rounded-xl border-[1.5px] border-[#121F3B] bg-white object-contain shadow-[3px_3px_0_#121F3B] sm:max-h-[340px] ${
-              product.available ? "" : "opacity-60 grayscale-[35%]"
+              isAvailable ? "" : "opacity-60 grayscale-[35%]"
             }`}
           />
         ) : (
@@ -68,6 +81,14 @@ function GameShowcase({ product, entries = [], activeIndex = 0, onChange }) {
             </>
           )}
         </span>
+
+        {/* حالة عدم التوفر — left-3 صريحة لأن الحاوية dir="rtl" */}
+        {!isAvailable && (
+          <span className="absolute top-3 left-3 z-20 inline-flex items-center gap-1 rounded-full border-[1.5px] border-[#121F3B] bg-[#47546A] px-2.5 py-1 text-[11px] font-bold text-white shadow-[2px_2px_0_#121F3B]">
+            <Hourglass size={13} weight="bold" />
+            <span>مؤجرة حالياً</span>
+          </span>
+        )}
 
         {total > 1 && (
           <>

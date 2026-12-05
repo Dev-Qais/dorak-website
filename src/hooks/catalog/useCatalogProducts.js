@@ -18,7 +18,10 @@ export function useCatalogProducts(params = {}) {
   return useQuery({
     queryKey: ["catalog-products", queryParams],
     queryFn: () => getCatalogProducts(queryParams),
-    staleTime: 5 * 60 * 1000,
+    // مخزون المنتجات يتغير من لوحة الأدمن، فنُبقي الكاش قصيراً جداً
+    staleTime: 30 * 1000,
+    refetchOnWindowFocus: true,
+    refetchOnMount: true,
     placeholderData: (previousData) => previousData,
   });
 }
