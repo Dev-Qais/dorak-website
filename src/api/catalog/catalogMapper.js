@@ -1,6 +1,6 @@
+
 import { MEDIA_BASE_URL } from "../axiosInstance";
 
-// صور الـ API تأتي كمسارات نسبية مثل /uploads/x.webp
 export const resolveMediaUrl = (path) => {
   if (!path) return null;
 
@@ -11,14 +11,21 @@ export const resolveMediaUrl = (path) => {
   return `${MEDIA_BASE_URL}${path.startsWith("/") ? "" : "/"}${path}`;
 };
 
-const mapPackageGame = (game = {}) => ({
-  slot: game.slot ?? null,
-  name: game.name || "",
-  description: game.description || "",
-  image: resolveMediaUrl(game.imageUrl),
-  rulesVideoUrl: game.rulesVideoUrl || null,
-  singlePurchasePrice: Number(game.singlePurchasePrice ?? 0),
-});
+const mapPackageGame = (game = {}) => {
+  const image = resolveMediaUrl(game.cover || game.imageUrl);
+
+  return {
+    id: game.id ?? null,
+    slug: game.slug || "",
+    slot: game.slot ?? null,
+    name: game.name || "",
+    description: game.description || "",
+    image,
+    cover: image,
+    rulesVideoUrl: game.rulesVideoUrl || null,
+    singlePurchasePrice: Number(game.singlePurchasePrice ?? 0),
+  };
+};
 
 export const mapCatalogProduct = (item) => {
   const isPackage = item.productType === "package";
@@ -33,10 +40,11 @@ export const mapCatalogProduct = (item) => {
 
   const cover = resolveMediaUrl(item.cover) || images[0] || null;
 
-  const gameImages = games.map((game) => game.image).filter(Boolean);
+  const gameImages = games
+    .map((game) => game.image)
+    .filter(Boolean);
 
-  const bundleImages =
-    gameImages.length > 0 ? gameImages.slice(0, 3) : images.slice(0, 3);
+  const bundleImages = gameImages.slice(0, 3);
 
   return {
     id: item.id,
@@ -44,8 +52,11 @@ export const mapCatalogProduct = (item) => {
     type: isPackage ? "bundle" : "strategy",
     name: item.name,
     description: item.description || "",
-    // قائمة المنتجات لا ترجع معرّف التصنيف، لذلك الـ slug هو المفتاح الموحّد.
-    categoryId: item.category?.id || item.categoryId || item.category?.slug || "",
+    categoryId:
+      item.category?.id ||
+      item.categoryId ||
+      item.category?.slug ||
+      "",
     categorySlug: item.category?.slug || "",
     categoryName: item.category?.name || "",
     cover,

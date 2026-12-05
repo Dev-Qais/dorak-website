@@ -173,10 +173,12 @@ function OrderCard({ order, featured = false }) {
         <div className="flex flex-col gap-2 sm:flex-row">
           <Link
             to={`/account/orders/${order.id}`}
-            className="inline-flex min-h-11 flex-1 items-center justify-center gap-2 rounded-xl border border-[#121f3b] px-4 text-xs font-bold text-[#121f3b] transition-colors hover:bg-[#121f3b] hover:text-white"
+            className="inline-flex min-h-11 flex-1 items-center justify-center gap-2 rounded-xl border border-[#121f3b] px-4 text-xs font-bold text-[#121f3b] transition-colors hover:border-orange hover:text-orange"
           >
+            <span className="hover:text-orange">
+              تفاصيل الطلب
+            </span>
             <FileText size={16} />
-            تفاصيل الطلب
           </Link>
 
           <a

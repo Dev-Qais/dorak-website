@@ -7,7 +7,6 @@ function CatalogHero({ query = "", onSearch }) {
 
   function handleSubmit(event) {
     event.preventDefault();
-
     onSearch?.(searchValue.trim());
   }
 
@@ -17,99 +16,104 @@ function CatalogHero({ query = "", onSearch }) {
       lang="ar"
       aria-labelledby="catalog-hero-title"
       className="
-        relative isolate mx-auto grid
-        min-h-[227px] w-full max-w-[988px]
-        grid-cols-[1.35fr_0.9fr] items-center gap-4
-        lg:grid-cols-[1.55fr_0.85fr]
-        overflow-hidden rounded-[20px]
-        border-2 border-[#121F3B] bg-[#FFF2EB]
-        px-8 py-6 shadow-[4px_4px_0_#121F3B]
-        max-sm:min-h-[144px]
-        max-sm:grid-cols-[1fr_0.8fr]
-        max-sm:px-[18px] max-sm:py-3
+        relative isolate mx-auto grid min-h-[227px] w-full
+        max-w-[988px] grid-cols-[644px_300px]
+        items-center gap-[22px] overflow-hidden
+        rounded-[20px] border-2 border-navy
+        bg-cream px-[22px] py-6
+        shadow-[4px_4px_0_#121F3B]
+        max-lg:grid-cols-[1fr_0.8fr]
+        max-sm:min-h-[144px] max-sm:grid-cols-1
+        max-sm:gap-0 max-sm:rounded-[14px]
+        max-sm:px-3 max-sm:py-2.5
       "
     >
       <div
         aria-hidden="true"
-        className="pointer-events-none absolute inset-0 z-0 bg-repeat opacity-100"
+        className="pointer-events-none absolute inset-0 z-0 bg-repeat"
         style={{
           backgroundImage: "url('/assets/catalog/catalog-pattern.svg')",
           backgroundSize: "auto",
         }}
       />
 
-      <div className="relative z-10 flex min-w-0 flex-col items-start">
-        {/* Breadcrumb */}
+      {/* Text Content */}
+      <div
+        className="
+        relative z-10 flex min-w-0 flex-col items-start
+        max-sm:items-center
+      "
+      >
         <nav
           aria-label="مسار التنقل"
           className="
             mb-2.5 flex items-center gap-2
-            text-xs font-medium text-[#47546A]
-            max-sm:mb-1.5 max-sm:text-[10px]
+            text-xs font-medium text-muted
+            max-sm:mb-1.5 max-sm:w-full
+            max-sm:justify-start max-sm:text-[9px]
           "
         >
-          <Link to="/" className="transition-colors hover:text-[#F47929]">
+          <Link to="/" className="transition-colors hover:text-orange">
             الرئيسية
           </Link>
-
           <span aria-hidden="true">/</span>
-
-          <span aria-current="page" className="font-semibold text-[#121F3B]">
+          <span aria-current="page" className="font-semibold text-navy">
             الكتالوج
           </span>
         </nav>
 
-        <div className="mb-4 max-sm:mb-2">
-          <div className="w-fit">
-            <div className="flex items-center gap-2.5">
+        <div className="mb-4 w-full max-sm:mb-2">
+          <div className="w-full">
+            <div className="flex w-full items-center gap-2.5 max-sm:gap-1.5">
               <img
                 src="/assets/catalog/hero-triangle.svg"
                 alt=""
                 aria-hidden="true"
-                className="h-[17px] w-[14px] shrink-0"
+                className="h-[17px] w-[14px] shrink-0 max-sm:h-3 max-sm:w-2.5"
               />
+
               <h1
                 id="catalog-hero-title"
                 className="
-                  text-[28px] font-bold leading-[1.4]
-                  text-[#121F3B]
-                  max-sm:text-[18px] max-sm:leading-[1.3]
-                "
+    w-full flex-1 text-right
+    text-[28px] font-bold leading-[1.4] text-navy
+    max-sm:text-[14px] max-sm:leading-[1.3]
+  "
               >
                 تصفّح الباقات والألعاب
               </h1>
             </div>
+
             <span
               aria-hidden="true"
-              className="mt-1.5 block h-[5px] w-35 rounded-full bg-[#FBBF24]"
+              className="mt-1.5 block h-[5px] w-[140px] rounded-full bg-yellow max-sm:mt-1 max-sm:h-[3px] max-sm:w-[90px]"
             />
           </div>
 
           <p
             className="
-              mt-1.5 max-w-[650px] xl:whitespace-nowrap
-              text-[14px] leading-[1.7] text-[#47546A]
-              max-sm:hidden
-            "
+            mt-1.5 max-w-[650px] text-[14px]
+            leading-[1.7] text-muted
+            max-sm:hidden
+          "
           >
-            استأجر باقة من 3 ألعاب سهرة لأسبوع كامل، أو اختر لعبة
-            استراتيجية كبيرة بالإيجار أو الشراء المباشر.
+            استأجر باقة من 3 ألعاب سهرة لأسبوع كامل، أو اختر لعبة استراتيجية
+            كبيرة بالإيجار أو الشراء المباشر.
           </p>
         </div>
 
-        {/* شريط البحث */}
+        {/* Search */}
         <form
           onSubmit={handleSubmit}
           role="search"
           className="
-            flex h-[46px] w-full max-w-[460px]
+            flex h-[46px] w-full max-w-[500px]
             items-center gap-3 rounded-[12px]
-            border-2 border-[#121F3B] bg-white
-            px-4 shadow-[3px_3px_0_#121F3B]
-            focus-within:border-[#F47929]
-            focus-within:ring-2 focus-within:ring-[#F47929]/20
-            max-sm:h-[42px] max-sm:max-w-none
-            max-sm:gap-2 max-sm:px-3
+            border border-border-warm bg-white px-4
+            focus-within:border-orange
+            max-sm:h-[34px] max-sm:max-w-none
+            max-sm:gap-2 max-sm:rounded-[8px]
+            max-sm:px-2.5
           "
         >
           <input
@@ -120,9 +124,9 @@ function CatalogHero({ query = "", onSearch }) {
             aria-label="ابحث عن باقة أو لعبة"
             className="
               min-w-0 flex-1 bg-transparent
-              text-start text-sm text-[#121F3B]
-              outline-none placeholder:text-[#94A3B8]
-              max-sm:text-xs
+              text-start text-sm text-navy
+              outline-none placeholder:text-muted
+              max-sm:text-[10px]
             "
           />
 
@@ -130,33 +134,32 @@ function CatalogHero({ query = "", onSearch }) {
             type="submit"
             aria-label="بحث"
             className="
-              flex size-8 shrink-0 items-center justify-center
-              rounded-lg text-[#121F3B]
-              transition-colors hover:bg-[#FFF2EB]
+              flex size-8 shrink-0 items-center
+              justify-center rounded-lg text-navy
+              transition-colors hover:bg-cream
               focus-visible:outline-none
-              focus-visible:ring-2 focus-visible:ring-[#F47929]
+              focus-visible:ring-2 focus-visible:ring-orange
+              max-sm:size-6
             "
           >
-            <Search size={20} aria-hidden="true" />
+            <Search size={20} aria-hidden="true" className="max-sm:size-3.5" />
           </button>
         </form>
       </div>
 
+      {/* Hero Artwork */}
       <div
         aria-hidden="true"
         className="
           relative z-10 flex h-full min-w-0
-          items-center justify-center
+          translate-x-19 items-center justify-center
+          max-sm:hidden
         "
       >
         <img
           src="/assets/catalog/catalog-hero-art.png"
           alt=""
-          className="
-            block max-h-[205px] w-full
-            max-w-[360px] object-contain
-            max-sm:max-h-[125px]
-          "
+          className="block h-[175px] w-[300px] object-contain"
         />
       </div>
     </section>
