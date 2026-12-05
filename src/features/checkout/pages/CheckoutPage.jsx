@@ -19,6 +19,10 @@ import useGovernorates from "../../../hooks/useGovernorates";
 import { useCartQuote } from "../../../hooks/orders/useCartQuote";
 import { useCreateOrder } from "../../../hooks/orders/useCreateOrder";
 import { toOrderItems, governorateName } from "../../../api/orders/orderMapper";
+import {
+  buildConfirmedOrder,
+  saveConfirmedOrder,
+} from "../confirmedOrder";
 
 const MAX_ORDER_ITEMS = 6;
 
@@ -133,10 +137,29 @@ function CheckoutPage() {
       { items: orderItems, addressDetails, acceptTerms: true },
       {
         onSuccess: (order) => {
+          // نجهّز الطلب المؤكَّد (منتجات + صور + مبالغ) قبل تفريغ السلة،
+          // وإلا خسرت صفحة التأكيد كل بياناتها وعرضت "0 منتجات".
+          const confirmedOrder = buildConfirmedOrder({
+            order,
+            cartItems,
+            customerName,
+            customerPhone,
+            city: cityLabel,
+            district: district.trim(),
+            addressDetails,
+            subtotal,
+            deliveryFee,
+            total,
+          });
+
+          saveConfirmedOrder(confirmedOrder);
           clearCart();
+
           navigate(
-            order.id ? `/checkout/confirmation/${order.id}` : "/checkout/confirmation",
-            { state: { order } },
+            order.id
+              ? `/checkout/confirmation/${order.id}`
+              : "/checkout/confirmation",
+            { state: { order: confirmedOrder } },
           );
         },
       },
@@ -243,9 +266,9 @@ function CheckoutPage() {
             <button
               type="button"
               onClick={logout}
-              className="text-[12px] font-bold text-[#475569] underline underline-offset-4 transition-colors hover:text-[#F47929]"
+              className="text-[12px] font-bold text-[#F47929] transition-colors hover:text-[#F47929]"
             >
-              تسجيل الخروج
+              تبديل الحساب
             </button>
           </div>
 
@@ -386,7 +409,7 @@ function CheckoutPage() {
             <button
               type="submit"
               disabled={createOrder.isPending || tooManyItems}
-              className="mt-4 flex w-full items-center justify-center gap-2 rounded-xl border-[1.5px] border-[#121F3B] bg-[#F47929] py-3 text-sm font-bold text-white shadow-[-2px_3px_0_#121F3B] transition-all active:translate-y-0.5 disabled:cursor-not-allowed disabled:bg-[#F1F5F9] disabled:text-[#47546A] disabled:shadow-none"
+              className="mt-4 flex w-full items-center justify-center gap-2 rounded-xl border-[2px] border-[#121F3B] bg-[#F47929] py-3 text-sm font-bold text-white  transition-all active:translate-y-0.5 disabled:cursor-not-allowed disabled:bg-[#F1F5F9] "
             >
               <CheckCircle size={17} weight="bold" />
               <span>
@@ -394,7 +417,7 @@ function CheckoutPage() {
               </span>
             </button>
 
-            <p className="mt-3 text-center text-[11px] font-semibold leading-relaxed text-[#94A3B8]">
+            <p className="mt-3 text-center text-[11px] font-semibold leading-relaxed text-[#94A3B8] ">
               سيتواصل معك فريق دورك عبر واتساب لتأكيد موعد التسليم.
             </p>
           </OrderSummaryCard>

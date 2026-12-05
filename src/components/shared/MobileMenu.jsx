@@ -5,7 +5,7 @@ import { FaUser, FaSignOutAlt, FaArrowLeft } from "react-icons/fa";
 
 import Brand from "./Brand";
 import { navigationLinks } from "../../data/navigation";
-import useAuthStore from "../../store/authStore";
+import useAuthStore, { getUserDisplayName } from "../../store/authStore";
 
 function MobileMenu({ isOpen, onClose, isAuthenticated = false, userName = "" }) {
   const logout = useAuthStore((state) => state.logout);
@@ -133,7 +133,7 @@ function MobileMenu({ isOpen, onClose, isAuthenticated = false, userName = "" })
                 <span className="min-w-0 flex-1">
                   <span className="block text-xs text-gray-500">حسابي</span>
                   <span className="block truncate text-sm font-bold text-navy">
-                    {userName || user?.name || "مستخدم دورك"}
+                    {userName || getUserDisplayName(user) || "مستخدم دورك"}
                   </span>
                 </span>
 

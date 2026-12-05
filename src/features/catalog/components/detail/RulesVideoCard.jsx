@@ -6,7 +6,8 @@ import { Link } from "react-router-dom";
  * وزر "افتح الدليل" على اليسار. يتبع اللعبة المختارة.
  */
 function RulesVideoCard({ name, slug, image, gameIndex = 0 }) {
-  const guidePath = `/catalog/${encodeURIComponent(slug)}/guide`;
+  // نمرّر اللعبة في الرابط أيضاً (لا في الحالة فقط) ليبقى الدليل صحيحاً عند التحديث أو المشاركة أو فتحه من QR.
+  const guidePath = `/catalog/${encodeURIComponent(slug)}/guide?game=${gameIndex}`;
 
   return (
     <section

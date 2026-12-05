@@ -26,18 +26,35 @@ async function initializeAuth() {
     } = useAuthStore.getState();
 
     try {
-      if (!refreshToken) return;
+      // لا يوجد refreshToken محفوظ: ننظّف أي بقايا جلسة قديمة.
+      if (!refreshToken) {
+        if (useAuthStore.getState().isAuthenticated) logout();
+        return;
+      }
 
-      const tokens = await refreshSession(refreshToken);
+      const session = await refreshSession(refreshToken);
+
+      if (!session?.accessToken) {
+        throw new Error("Invalid refresh response");
+      }
 
       updateTokens({
-        accessToken: tokens.accessToken,
-        refreshToken: tokens.refreshToken,
-        expiresIn: tokens.expiresIn,
+        accessToken: session.accessToken,
+        // بعض الردود لا تُرجع refreshToken جديداً، فنبقي القديم.
+        refreshToken: session.refreshToken || refreshToken,
+        expiresIn: session.expiresIn ?? useAuthStore.getState().expiresIn,
       });
 
-      const { data: user } = await axiosInstance.get("/auth/me");
-      setUser(user);
+      // بيانات المستخدم: من رد التجديد إن وُجدت،
+      // وإلا من /auth/me إذا لم تكن محفوظة في الستور.
+      const userFromRefresh = session.user || null;
+
+      if (userFromRefresh) {
+        setUser(userFromRefresh);
+      } else if (!useAuthStore.getState().user) {
+        const { data } = await axiosInstance.get("/auth/me");
+        setUser(data?.user || data);
+      }
     } catch (error) {
       if (
         error.response?.status === 401 ||

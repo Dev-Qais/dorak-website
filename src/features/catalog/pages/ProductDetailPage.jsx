@@ -2,12 +2,13 @@ import { useEffect, useMemo, useState } from "react";
 import { Link, useParams } from "react-router-dom";
 import { AlertTriangle, RotateCcw } from "lucide-react";
 
+import BundleGameTabs from "../components/detail/BundleGameTabs";
 import GameShowcase from "../components/detail/GameShowcase";
 import ProductPurchasePanel from "../components/detail/ProductPurchasePanel";
 import RentalStepsCard from "../components/detail/RentalStepsCard";
 import ProductAbout from "../components/detail/ProductAbout";
 import RulesVideoCard from "../components/detail/RulesVideoCard";
-import BoxContents from "../components/detail/BoxContents";
+// import BoxContents from "../components/detail/BoxContents";
 import ProductSection from "../components/ProductSection";
 
 import { useCatalogProduct } from "../../../hooks/catalog/useCatalogProduct";
@@ -82,6 +83,9 @@ function ProductDetailPage() {
       : 0;
 
   const activeEntry = entries[activeIndex];
+
+  // شريط تبويبات ألعاب الباقة يُعرض فوق الشبكة ليبدأ العمودان من نفس السطر.
+  const showBundleTabs = product?.type === "bundle" && entries.length > 1;
 
   const aboutProduct = activeEntry
     ? { ...product, description: activeEntry.description }
@@ -189,6 +193,16 @@ function ProductDetailPage() {
       ) : (
         product && (
           <>
+            {/* تبويبات ألعاب الباقة بعرض كامل فوق الشبكة (بلا هامش ثابت) */}
+            {showBundleTabs && (
+              <BundleGameTabs
+                entries={entries}
+                activeIndex={activeIndex}
+                onChange={(index) => setSelection({ slug, index })}
+                className="mb-3 w-full"
+              />
+            )}
+
             {/* العمود العريض (يمين في RTL) = عرض اللعبة، والعمود الضيق (يسار) = بطاقة الحجز */}
             <div className="grid grid-cols-1 items-start gap-6 lg:grid-cols-[1fr_340px]">
               <div className="min-w-0 space-y-6">
@@ -211,7 +225,7 @@ function ProductDetailPage() {
                   gameIndex={activeIndex}
                 />
 
-                <BoxContents product={product} />
+                {/* <BoxContents product={product} /> */}
               </div>
 
               <div className="space-y-6">

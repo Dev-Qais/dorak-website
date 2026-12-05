@@ -6,7 +6,48 @@ const STEPS = [
 ];
 
 /** مؤشّر الخطوتين أعلى صفحتي إتمام الطلب والتأكيد. */
-function CheckoutStepper({ current = 1 }) {
+function CheckoutStepper({ current = 1, variant = "chip" }) {
+  // النسخة البسيطة المستخدمة في صفحة التأكيد: دوائر ونص وخط واصل بلا إطارات.
+  if (variant === "plain") {
+    return (
+      <ol dir="rtl" className="flex items-center gap-3">
+        {STEPS.map((step, index) => {
+          const isDone = current > step.number;
+          const isOn = isDone || current === step.number;
+
+          return (
+            <li key={step.number} className="flex items-center gap-3">
+              <span className="flex items-center gap-2 text-xs font-bold">
+                <span
+                  className={`flex size-6 items-center justify-center rounded-full text-[11px] font-extrabold ${
+                    isOn
+                      ? "bg-[#F47929] text-white"
+                      : "border-[1.5px] border-[#EAD7C9] bg-white text-[#94A3B8]"
+                  }`}
+                >
+                  {isDone ? <Check size={13} weight="bold" /> : step.number}
+                </span>
+
+                <span className={isOn ? "text-[#121F3B]" : "text-[#94A3B8]"}>
+                  {step.label}
+                </span>
+              </span>
+
+              {index < STEPS.length - 1 && (
+                <span
+                  aria-hidden="true"
+                  className={`h-[2px] w-12 ${
+                    isDone ? "bg-[#F47929]" : "bg-[#EAD7C9]"
+                  }`}
+                />
+              )}
+            </li>
+          );
+        })}
+      </ol>
+    );
+  }
+
   return (
     <ol dir="rtl" className="flex flex-wrap items-center gap-2">
       {STEPS.map((step) => {

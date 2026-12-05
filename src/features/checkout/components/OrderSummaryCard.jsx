@@ -33,7 +33,7 @@ function OrderSummaryCard({
         {editHref && (
           <Link
             to={editHref}
-            className="text-[12px] font-bold text-[#F47929] transition-colors hover:text-[#e06819]"
+            className="text-[12px] font-bold !text-[#F47929] transition-colors hover:!text-[#94A3B8]"
           >
             تعديل السلة
           </Link>

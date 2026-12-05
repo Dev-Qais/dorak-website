@@ -4,15 +4,14 @@ const CHIP = "inline-flex items-center gap-1.5 rounded-xl border-[1.5px] border-
 
 /**
  * عرض اللعبة أعلى صفحة التفاصيل (C-03_Product_Details):
- * - الباقة: سطر "معاينة ألعاب الباقة:" + أزرار مرقّمة بأسماء الألعاب، وأسهم وعدّاد على الصورة.
- * - اللعبة الاستراتيجية: الصورة لحالها بلا أزرار ولا أسهم.
+ * - الباقة: أسهم وعدّاد على الصورة (شريط تبويبات الألعاب صار فوق الشبكة في BundleGameTabs).
+ * - اللعبة الاستراتيجية: الصورة لحالها بلا أسهم.
  * المصغّرات وشرائح المواصفات خارج بوردر الكرت.
  */
 function GameShowcase({ product, entries = [], activeIndex = 0, onChange }) {
   const total = entries.length;
   const active = entries[activeIndex];
   const isBundle = product.type === "bundle";
-  const hasTabs = isBundle && total > 1;
 
   function goTo(nextIndex) {
     if (total === 0) return;
@@ -26,35 +25,6 @@ function GameShowcase({ product, entries = [], activeIndex = 0, onChange }) {
 
   return (
     <div dir="rtl">
-      {/* معاينة ألعاب الباقة — للباقات فقط */}
-      {hasTabs && (
-        <div className="mb-3 flex flex-wrap items-center gap-2">
-          <span className="text-[13px] font-extrabold text-[#121F3B]">
-            معاينة ألعاب الباقة:
-          </span>
-
-          {entries.map((entry, index) => {
-            const isActive = index === activeIndex;
-
-            return (
-              <button
-                key={entry.key}
-                type="button"
-                onClick={() => onChange?.(index)}
-                aria-pressed={isActive}
-                className={`rounded-xl border-[1.5px] px-3 py-1.5 text-[12px] font-bold transition-all ${
-                  isActive
-                    ? "border-[#121F3B] bg-[#121F3B] text-white shadow-[-2px_2px_0_#F47929]"
-                    : "border-[#EAD7C9] bg-[#FFF9F5] text-black hover:border-[#F47929]"
-                }`}
-              >
-                {index + 1}. {entry.label}
-              </button>
-            );
-          })}
-        </div>
-      )}
-
       {/* الكرت الكبير */}
       <section className="relative flex h-[300px] w-full items-center justify-center overflow-hidden rounded-[20px] border-[1.5px] border-[#121F3B] bg-[#FFF8F4] shadow-[3px_3px_0_#121F3B] sm:h-[420px]">
         {/* النقشة من أعلى الكرت حتى منتصفه تماماً */}

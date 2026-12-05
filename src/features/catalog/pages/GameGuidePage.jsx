@@ -1,6 +1,11 @@
 
 import { useState } from "react";
-import { Link, useLocation, useParams } from "react-router-dom";
+import {
+  Link,
+  useLocation,
+  useParams,
+  useSearchParams,
+} from "react-router-dom";
 import {
   ArrowLeft,
   ArrowRight,
@@ -15,9 +20,12 @@ import {
   WhatsappLogo,
   Plus,
   Minus,
+  YoutubeLogo,
+  VideoCameraSlash,
 } from "@phosphor-icons/react";
 
 import { useCatalogProduct } from "../../../hooks/catalog/useCatalogProduct";
+import { getVideoLinks } from "../../../utils/youtube";
 
 const GUIDE_STEPS = [
   {
@@ -55,30 +63,6 @@ const FAQS = [
   },
 ];
 
-function getYoutubeEmbedUrl(url) {
-  if (!url) return null;
-
-  try {
-    const parsed = new URL(url);
-    let videoId = null;
-
-    if (parsed.hostname.includes("youtu.be")) {
-      videoId = parsed.pathname.slice(1);
-    } else if (parsed.hostname.includes("youtube.com")) {
-      videoId =
-        parsed.searchParams.get("v") ||
-        parsed.pathname.split("/embed/")[1]?.split("/")[0] ||
-        parsed.pathname.split("/shorts/")[1]?.split("/")[0];
-    }
-
-    return videoId
-      ? `https://www.youtube-nocookie.com/embed/${encodeURIComponent(videoId)}`
-      : null;
-  } catch {
-    return null;
-  }
-}
-
 function formatNumber(value) {
   return new Intl.NumberFormat("ar-SY").format(value || 0);
 }
@@ -101,6 +85,7 @@ function SectionTitle({ children }) {
 function GameGuidePage() {
   const { slug } = useParams();
   const location = useLocation();
+  const [searchParams] = useSearchParams();
 
   const [isVideoPlaying, setIsVideoPlaying] = useState(false);
   const [openFaq, setOpenFaq] = useState(0);
@@ -112,19 +97,34 @@ function GameGuidePage() {
   } = useCatalogProduct(slug);
 
   const games = product?.games || [];
-  const requestedIndex = Number(location.state?.gameIndex) || 0;
+
+  // اللعبة المختارة تأتي إمّا من حالة التنقّل (البطاقة داخل صفحة الباقة) أو من ?game= في الرابط (مثل QR).
+  const stateIndex = Number.parseInt(location.state?.gameIndex, 10);
+  const queryIndex = Number.parseInt(searchParams.get("game"), 10);
+
+  const requestedIndex = Number.isInteger(stateIndex)
+    ? stateIndex
+    : Number.isInteger(queryIndex)
+      ? queryIndex
+      : 0;
 
   const gameIndex =
     games.length > 0
       ? Math.min(Math.max(requestedIndex, 0), games.length - 1)
       : 0;
 
-  const selectedGame =
-    product?.type === "bundle" ? games[gameIndex] : product;
+  const isBundle = product?.type === "bundle" && games.length > 0;
+  const selectedGame = isBundle ? games[gameIndex] : product;
 
   const gameName = selectedGame?.name || product?.name || "اللعبة";
-  const videoUrl = selectedGame?.rulesVideoUrl || product?.rulesVideoUrl;
-  const embedUrl = getYoutubeEmbedUrl(videoUrl);
+
+  // في الباقات نأخذ فيديو اللعبة المختارة تحديداً، ولا نرجع لفيديو الباقة إلا للمنتج المفرد.
+  const videoUrl = isBundle
+    ? selectedGame?.rulesVideoUrl || null
+    : product?.rulesVideoUrl || null;
+
+  const { embedUrl, watchUrl, isYouTube } = getVideoLinks(videoUrl);
+  const hasVideo = Boolean(watchUrl);
 
   const gameImage =
     selectedGame?.image ||
@@ -270,12 +270,29 @@ function GameGuidePage() {
 
               {isVideoPlaying && embedUrl ? (
                 <iframe
-                  src={`${embedUrl}?autoplay=1`}
-                  title={`دليل لعب ${gameName}`}
+                  src={`${embedUrl}&autoplay=1`}
+                  title={`شرح قواعد ${gameName}`}
                   className="absolute inset-0 size-full"
+                  referrerPolicy="strict-origin-when-cross-origin"
                   allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share"
                   allowFullScreen
+                  loading="lazy"
                 />
+              ) : !hasVideo ? (
+                <div className="relative z-10 flex max-w-[420px] flex-col items-center gap-3 px-6 py-10 text-center">
+                  <span className="flex size-14 items-center justify-center rounded-full border-2 border-white/25 bg-white/10 text-white">
+                    <VideoCameraSlash size={26} weight="bold" />
+                  </span>
+
+                  <h2 className="text-sm font-extrabold text-white sm:text-base">
+                    لا يوجد فيديو شرح لهذه اللعبة بعد
+                  </h2>
+
+                  <p className="text-[11px] leading-6 text-white/70 sm:text-xs">
+                    تابع الخطوات المكتوبة بالأسفل لتحضير {gameName} والبدء
+                    بالجولة، وسنضيف الفيديو قريباً.
+                  </p>
+                </div>
               ) : (
                 <>
                   {gameImage ? (
@@ -290,30 +307,74 @@ function GameGuidePage() {
                     </div>
                   )}
 
-                  {embedUrl && (
+                  {embedUrl ? (
                     <button
                       type="button"
                       onClick={() => setIsVideoPlaying(true)}
-                      aria-label="تشغيل فيديو شرح اللعبة"
+                      aria-label={`تشغيل فيديو شرح قواعد ${gameName}`}
                       className="absolute left-1/2 top-1/2 z-20 flex size-14 -translate-x-1/2 -translate-y-1/2 items-center justify-center rounded-full border-2 border-white bg-[#F47929] text-white shadow-lg transition-transform hover:scale-110 sm:size-[68px]"
                     >
                       <Play size={29} weight="fill" />
                     </button>
+                  ) : (
+                    <a
+                      href={watchUrl}
+                      target="_blank"
+                      rel="noopener noreferrer"
+                      aria-label={`مشاهدة فيديو شرح قواعد ${gameName}`}
+                      className="absolute left-1/2 top-1/2 z-20 flex size-14 -translate-x-1/2 -translate-y-1/2 items-center justify-center rounded-full border-2 border-white bg-[#F47929] text-white shadow-lg transition-transform hover:scale-110 sm:size-[68px]"
+                    >
+                      <Play size={29} weight="fill" />
+                    </a>
                   )}
                 </>
               )}
             </div>
 
-            <div className="flex min-h-[48px] items-center justify-between gap-3 bg-[#182746] px-4 py-3 text-white">
-              <span className="rounded-full bg-white/15 px-2.5 py-1 font-english text-[10px] font-bold">
-                01:15
-              </span>
+            <div className="flex min-h-[48px] flex-wrap items-center justify-between gap-3 bg-[#182746] px-4 py-3 text-white">
+              <div className="flex flex-wrap items-center gap-2">
+                <span className="rounded-full bg-white/15 px-2.5 py-1 font-english text-[10px] font-bold">
+                  01:15
+                </span>
+
+                {hasVideo && (
+                  <a
+                    href={watchUrl}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    /* اللون موضوع على الأبناء لأن القاعدة العامة a { color: inherit } في index.css تتجاوز لون الرابط نفسه */
+                    className="group inline-flex items-center gap-1.5 rounded-lg border-[1.5px] border-white bg-white px-3 py-1.5 shadow-sm transition-colors hover:bg-[#FFF2EB]"
+                  >
+                    <YoutubeLogo
+                      size={16}
+                      weight="bold"
+                      className="text-[#C81E1E] transition-colors group-hover:text-[#FF0000]"
+                    />
+
+                    <span className="text-[11px] font-extrabold text-[#C81E1E] transition-colors group-hover:text-[#FF0000] sm:text-xs">
+                      مشاهدة على يوتيوب
+                    </span>
+                  </a>
+                )}
+              </div>
 
               <p className="text-right text-[11px] font-bold sm:text-xs">
                 شرح قواعد {gameName} — شاهد قبل البدء
               </p>
             </div>
           </section>
+
+          {hasVideo && isYouTube && (
+            <p className="mt-2 flex items-start gap-1.5 text-[10px] leading-5 text-[#64748B] sm:text-[11px]">
+              <YoutubeLogo
+                size={14}
+                weight="bold"
+                className="mt-0.5 shrink-0 text-[#C81E1E]"
+              />
+              في حال لم يعمل الفيديو داخل الصفحة بسبب قيود المتصفح، يمكنك
+              مشاهدته مباشرة عبر زر «مشاهدة على يوتيوب».
+            </p>
+          )}
 
           {/* Setup Steps */}
           <section className="mt-6 sm:mt-7">

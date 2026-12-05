@@ -57,16 +57,38 @@ const useAuthStore = create(
     }),
     {
       name: "dorak-website-auth",
-      storage: createJSONStorage(() => sessionStorage),
 
-      // Persist only the user snapshot and refresh token.
+      // localStorage وليس sessionStorage: الجلسة تبقى بعد إغلاق المتصفح.
+      storage: createJSONStorage(() => localStorage),
+
+      // نحفظ المستخدم والتوكنات وحالة الدخول (isInitializing لا تُحفظ).
       partialize: (state) => ({
         user: state.user,
+        accessToken: state.accessToken,
         refreshToken: state.refreshToken,
-        isAuthenticated: Boolean(state.user),
+        expiresIn: state.expiresIn,
+        isAuthenticated: state.isAuthenticated,
       }),
     },
   ),
 );
+
+/**
+ * اسم المستخدم للعرض: الـ API يرجّع firstName/lastName،
+ * ونترك بدائل name / fullName / username في حال تغيّر شكل الرد.
+ */
+export function getUserDisplayName(user) {
+  if (!user) return "";
+
+  const composed = [user.firstName, user.lastName].filter(Boolean).join(" ");
+
+  return (
+    composed ||
+    user.name ||
+    user.fullName ||
+    user.username ||
+    ""
+  ).trim();
+}
 
 export default useAuthStore;

@@ -115,13 +115,14 @@ function ProductCard({ product }) {
           )
         )}
 
+        {/* البادج العلوي: left-3 صريحة (وليس start-3) لأن الحاوية dir="rtl" */}
         <span
-          className={`absolute top-3 start-3 z-40 inline-flex items-center gap-1 rounded-full border border-[#121F3B] px-2.5 py-1 text-[11px] font-bold shadow-[-2px_2px_0_#121F3B] ${
+          className={`absolute top-3 left-3 z-20 inline-flex items-center gap-1 rounded-full border-[1.5px] border-[#121F3B] px-2.5 py-1 text-[11px] font-bold shadow-[2px_2px_0_#121F3B] ${
             !isAvailable
               ? "bg-[#47546A] text-white"
               : isBundle
-                ? "-rotate-2 bg-[#FBBF24] text-[#121F3B]"
-                : "-rotate-2 bg-[#6D28D9] text-white"
+                ? "rotate-2 bg-[#FBBF24] text-[#121F3B]"
+                : "rotate-2 bg-[#6D4092] text-white"
           }`}
         >
           {!isAvailable ? (

@@ -71,19 +71,23 @@ axiosInstance.interceptors.response.use(
       if (!refreshPromise) {
         refreshPromise = refreshSession(refreshToken)
           .then((data) => {
-            if (
-              !data.accessToken ||
-              !data.refreshToken ||
-              !data.expiresIn
-            ) {
+            // التوكن الجديد وحده كافٍ: لا نُسجّل الخروج لمجرد
+            // أن الرد لم يُعد refreshToken أو expiresIn جديدين.
+            if (!data?.accessToken) {
               throw new Error("Invalid refresh response");
             }
 
+            const currentState = useAuthStore.getState();
+
             updateTokens({
               accessToken: data.accessToken,
-              refreshToken: data.refreshToken,
-              expiresIn: data.expiresIn,
+              refreshToken: data.refreshToken || currentState.refreshToken,
+              expiresIn: data.expiresIn ?? currentState.expiresIn,
             });
+
+            if (data.user) {
+              currentState.setUser(data.user);
+            }
 
             return data.accessToken;
           })

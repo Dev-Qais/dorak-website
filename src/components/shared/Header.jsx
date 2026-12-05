@@ -15,7 +15,7 @@ import MobileMenu from "./MobileMenu";
 import HeaderSearch from "./HeaderSearch";
 
 import useCartStore from "../../store/cartStore";
-import useAuthStore from "../../store/authStore";
+import useAuthStore, { getUserDisplayName } from "../../store/authStore";
 import { navigationLinks } from "../../data/navigation";
 
 import cartIcon from "../../assets/icons/shopping-cart.svg";
@@ -39,7 +39,8 @@ function Header() {
   const user = useAuthStore((state) => state.user);
   const logout = useAuthStore((state) => state.logout);
 
-  const userName = user?.name || "";
+  // الـ API يرجّع firstName/lastName، لذلك نشتقّ الاسم بدل user.name فقط.
+  const userName = getUserDisplayName(user);
 
   const cartTotal = cartItems.reduce((total, item) => {
     const quantity = item.mode === "buy" ? item.quantity : item.weeks;

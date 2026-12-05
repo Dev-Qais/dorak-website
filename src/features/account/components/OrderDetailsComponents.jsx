@@ -133,7 +133,9 @@ export function GuideButton({ slug, gameIndex }) {
 
   return (
     <Link
-      to={`/catalog/${encodeURIComponent(slug)}/guide`}
+      to={`/catalog/${encodeURIComponent(slug)}/guide${
+        gameIndex !== undefined ? `?game=${gameIndex}` : ""
+      }`}
       state={gameIndex !== undefined ? { gameIndex } : undefined}
       className="inline-flex items-center gap-2 rounded-xl bg-purple-light px-3.5 py-2.5 text-xs font-bold text-purple transition duration-300 hover:bg-purple hover:text-white"
     >
