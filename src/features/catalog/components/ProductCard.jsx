@@ -11,15 +11,22 @@ import {
   Users,
 } from "@phosphor-icons/react";
 
+import { isProductAvailable } from "../../../api/catalog/availability";
+
 function ProductCard({ product }) {
   const [failedImages, setFailedImages] = useState({});
 
   const isBundle = product.type === "bundle";
-  const isAvailable = product.available;
+
+  // نفس حساب التوفر المستخدم في صفحة التفاصيل (الكمية 0 = غير متاح)
+  const isAvailable = isProductAvailable(product);
 
   const productUrl = `/catalog/${encodeURIComponent(
     product.slug || product.id,
   )}`;
+
+  // عند عدم التوفر نُنزل المستخدم مباشرة إلى قسم البدائل في صفحة التفاصيل
+  const cardUrl = isAvailable ? productUrl : `${productUrl}#similar-products`;
 
   const bundleImages = Array.from(
     { length: 3 },
@@ -42,7 +49,7 @@ function ProductCard({ product }) {
       : product.description;
 
   function renderProductImage(src, className, alt) {
-    const imageStyle = !isAvailable ? "opacity-55 grayscale-[35%]" : "";
+    const imageStyle = !isAvailable ? "opacity-60 grayscale-[35%]" : "";
 
     if (!src || failedImages[src]) {
       return (
@@ -166,7 +173,7 @@ function ProductCard({ product }) {
                 </span>
               </>
             ) : (
-              <span className="text-[13px] font-bold text-[#64748B]">
+              <span className="text-sm font-bold text-[#64748B]">
                 تتوفر قريباً
               </span>
             )}
@@ -230,11 +237,11 @@ function ProductCard({ product }) {
         )}
 
         <Link
-          to={productUrl}
+          to={cardUrl}
           className={`mt-3.5 flex w-full items-center justify-center gap-2 rounded-xl border-[1.5px] border-[#121F3B] py-2.5 text-sm font-bold shadow-[-2px_2px_0_#121F3B] transition-all active:translate-y-0.5 ${
             isAvailable
               ? "bg-[#F47929] text-white hover:bg-[#e06819]"
-              : "bg-white text-[#121F3B] hover:bg-[#F8FAFC]"
+              : "bg-white !text-[#121F3B] hover:bg-[#F8FAFC]"
           }`}
         >
           <span>{isAvailable ? "التفاصيل والحجز" : "استعرض بدائل مشابهة"}</span>

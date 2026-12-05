@@ -1,5 +1,5 @@
 import { useEffect, useMemo, useState } from "react";
-import { Link, useParams } from "react-router-dom";
+import { Link, useLocation, useParams } from "react-router-dom";
 import { AlertTriangle, RotateCcw } from "lucide-react";
 
 import BundleGameTabs from "../components/detail/BundleGameTabs";
@@ -51,6 +51,7 @@ function buildShowcaseEntries(product) {
 
 function ProductDetailPage() {
   const { slug } = useParams();
+  const { hash } = useLocation();
   const [selection, setSelection] = useState({ slug: null, index: 0 });
 
   const {
@@ -71,8 +72,11 @@ function ProductDetailPage() {
       : [];
 
   useEffect(() => {
+    // لا نرجع للأعلى إذا طُلب قسم البدائل صراحةً عبر الرابط
+    if (hash === "#similar-products") return;
+
     window.scrollTo({ top: 0 });
-  }, [slug]);
+  }, [slug, hash]);
 
   const entries = useMemo(() => buildShowcaseEntries(product), [product]);
 
@@ -112,6 +116,31 @@ function ProductDetailPage() {
 
     return [...sameCategory, ...sameType, ...rest].slice(0, MAX_SIMILAR);
   }, [allProducts, product]);
+
+  // قسم البدائل يُرسم بعد وصول البيانات، فننزل إليه بعد اكتمال التخطيط
+  useEffect(() => {
+    if (hash !== "#similar-products" || similarProducts.length === 0) return;
+
+    const scrollToSection = () => {
+      document
+        .getElementById("similar-products")
+        ?.scrollIntoView({ behavior: "smooth", block: "start" });
+    };
+
+    // محاولة فور الرسم، ثم بعد استقرار ارتفاعات الصور واكتمال تحميل الصفحة
+    const frame = requestAnimationFrame(scrollToSection);
+    const timers = [300, 900].map((delay) =>
+      setTimeout(scrollToSection, delay),
+    );
+
+    window.addEventListener("load", scrollToSection);
+
+    return () => {
+      cancelAnimationFrame(frame);
+      timers.forEach(clearTimeout);
+      window.removeEventListener("load", scrollToSection);
+    };
+  }, [hash, similarProducts.length]);
 
   const isNotFound = error?.response?.status === 404;
 
@@ -235,7 +264,7 @@ function ProductDetailPage() {
             </div>
 
             {similarProducts.length > 0 && (
-              <div className="mt-10">
+              <div id="similar-products" className="mt-10 scroll-mt-24">
                 <ProductSection
                   title="باقات وألعاب مشابهة"
                   products={similarProducts}

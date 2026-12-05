@@ -1,6 +1,7 @@
 import { useState } from "react";
 import { useNavigate } from "react-router-dom";
 import {
+  ArrowLeft,
   Check,
   Hourglass,
   Minus,
@@ -11,6 +12,7 @@ import {
 } from "@phosphor-icons/react";
 
 import useCartStore from "../../../../store/cartStore";
+import { isProductAvailable } from "../../../../api/catalog/availability";
 
 function formatPrice(value) {
   return Number(value || 0).toLocaleString("en-US");
@@ -35,7 +37,10 @@ function ProductPurchasePanel({ product }) {
   const [weeks, setWeeks] = useState(1);
 
   const isBundle = product.type === "bundle";
-  const isAvailable = product.available;
+
+  // نفس حساب التوفر المستخدم في بطاقة الكتالوج (الكمية 0 = غير متاح)
+  const isAvailable = isProductAvailable(product);
+
   const isRent = isBundle || mode === "rent";
   const canChooseMode = !isBundle;
   const canBuy = product.purchasePrice > 0;
@@ -50,8 +55,25 @@ function ProductPurchasePanel({ product }) {
     : "إيجار أسبوعي أو شراء مباشر";
 
   function handleAddToCart() {
+    // حماية إضافية: لا نضيف للسلة أبداً إذا كانت اللعبة مؤجرة حالياً
+    if (!isAvailable) return;
+
     addToCart(product, { mode: isBundle ? "rent" : mode, weeks });
     navigate("/cart");
+  }
+
+  // ينقل المستخدم إلى قسم البدائل المشابهة أسفل الصفحة، أو للكتالوج إن لم يوجد
+  function goToAlternatives(event) {
+    const section = document.getElementById("similar-products");
+
+    if (!section) {
+      event.preventDefault();
+      navigate("/catalog");
+      return;
+    }
+
+    event.preventDefault();
+    section.scrollIntoView({ behavior: "smooth", block: "start" });
   }
 
   return (
@@ -79,15 +101,20 @@ function ProductPurchasePanel({ product }) {
           )}
         </span>
 
-        <span className="inline-flex items-center gap-1.5 rounded-full border-[1.5px] border-[#EAD7C9] bg-[#FFF9F5] px-2.5 py-1 text-[11px] font-bold text-black">
-          <span
-            aria-hidden="true"
-            className={`size-[7px] rounded-full ${
-              isAvailable ? "bg-[#F47929]" : "bg-[#94A3B8]"
-            }`}
-          />
-          <span>{isAvailable ? "متاح للحجز" : "مؤجّرة حالياً"}</span>
-        </span>
+        {isAvailable ? (
+          <span className="inline-flex items-center gap-1.5 rounded-full border-[1.5px] border-[#EAD7C9] bg-[#FFF9F5] px-2.5 py-1 text-[11px] font-bold text-black">
+            <span
+              aria-hidden="true"
+              className="size-[7px] rounded-full bg-[#F47929]"
+            />
+            <span>متاح للحجز</span>
+          </span>
+        ) : (
+          <span className="inline-flex items-center gap-1.5 rounded-full bg-[#47546A] px-2.5 py-1 text-[11px] font-bold text-white">
+            <Hourglass size={13} weight="bold" />
+            <span>مؤجرة حالياً</span>
+          </span>
+        )}
       </div>
 
       <h1 className="mt-3 text-[22px] font-extrabold leading-snug text-[#121F3B]">
@@ -104,8 +131,9 @@ function ProductPurchasePanel({ product }) {
           <button
             type="button"
             onClick={() => setMode("rent")}
+            disabled={!isAvailable}
             aria-pressed={isRent}
-            className={`h-[38px] flex-1 rounded-[9px] text-[13px] font-bold transition-colors ${
+            className={`h-[38px] flex-1 rounded-[9px] text-[13px] font-bold transition-colors disabled:cursor-not-allowed disabled:opacity-40 ${
               isRent ? "bg-[#F47929] text-white" : "text-[#121F3B] hover:bg-white"
             }`}
           >
@@ -115,7 +143,7 @@ function ProductPurchasePanel({ product }) {
           <button
             type="button"
             onClick={() => setMode("buy")}
-            disabled={!canBuy}
+            disabled={!canBuy || !isAvailable}
             aria-pressed={!isRent}
             className={`h-[38px] flex-1 rounded-[9px] text-[13px] font-bold transition-colors disabled:cursor-not-allowed disabled:opacity-40 ${
               !isRent ? "bg-[#121F3B] text-white" : "text-[#121F3B] hover:bg-white"
@@ -155,7 +183,7 @@ function ProductPurchasePanel({ product }) {
             <button
               type="button"
               onClick={() => setWeeks((current) => Math.min(12, current + 1))}
-              disabled={weeks >= 12}
+              disabled={weeks >= 12 || !isAvailable}
               aria-label="زيادة عدد الأسابيع"
               className="flex size-6 items-center justify-center rounded-lg text-[#121F3B] transition-colors hover:bg-[#FFF2EB] disabled:cursor-not-allowed disabled:opacity-30"
             >
@@ -169,7 +197,7 @@ function ProductPurchasePanel({ product }) {
             <button
               type="button"
               onClick={() => setWeeks((current) => Math.max(1, current - 1))}
-              disabled={weeks <= 1}
+              disabled={weeks <= 1 || !isAvailable}
               aria-label="تقليل عدد الأسابيع"
               className="flex size-6 items-center justify-center rounded-lg text-[#121F3B] transition-colors hover:bg-[#FFF2EB] disabled:cursor-not-allowed disabled:opacity-30"
             >
@@ -185,29 +213,42 @@ function ProductPurchasePanel({ product }) {
         </p>
       )}
 
-      {/* زر الإضافة */}
-      <button
-        type="button"
-        onClick={handleAddToCart}
-        disabled={!isAvailable}
-        className={`mt-4 flex w-full items-center justify-center gap-2 rounded-xl border-[1.5px] border-[#121F3B] py-3 text-sm font-bold shadow-[-2px_3px_0_#121F3B] transition-all active:translate-y-0.5 disabled:cursor-not-allowed disabled:bg-[#F1F5F9] disabled:text-[#47546A] disabled:shadow-none ${
-          isRent
-            ? "bg-[#F47929] text-white hover:bg-[#e06819]"
-            : "bg-[#121F3B] text-white hover:bg-[#1c2e54]"
-        }`}
-      >
-        {!isAvailable ? (
-          <>
+      {/* زر الإضافة — معطّل بالكامل عند عدم التوفر */}
+      {isAvailable ? (
+        <button
+          type="button"
+          onClick={handleAddToCart}
+          className={`mt-4 flex w-full items-center justify-center gap-2 rounded-xl border-[1.5px] border-[#121F3B] py-3 text-sm font-bold shadow-[-2px_3px_0_#121F3B] transition-all active:translate-y-0.5 ${
+            isRent
+              ? "bg-[#F47929] text-white hover:bg-[#e06819]"
+              : "bg-[#121F3B] text-white hover:bg-[#1c2e54]"
+          }`}
+        >
+          <ShoppingCart size={17} weight="bold" />
+          <span>{isBundle ? "أضف الباقة للسلة" : "أضف للسلة"}</span>
+        </button>
+      ) : (
+        <>
+          <button
+            type="button"
+            disabled
+            aria-disabled="true"
+            className="mt-4 flex w-full cursor-not-allowed items-center justify-center gap-2 rounded-xl border-[1.5px] border-[#121F3B]/30 bg-[#E2E8F0] py-3 text-sm font-bold text-[#64748B]"
+          >
             <Hourglass size={17} weight="bold" />
-            <span>غير متاحة حالياً</span>
-          </>
-        ) : (
-          <>
-            <ShoppingCart size={17} weight="bold" />
-            <span>{isBundle ? "أضف الباقة للسلة" : "أضف للسلة"}</span>
-          </>
-        )}
-      </button>
+            <span>مؤجرة حالياً — غير متاحة للحجز</span>
+          </button>
+
+          <a
+            href="#similar-products"
+            onClick={goToAlternatives}
+            className="mt-2 flex w-full items-center justify-center gap-1.5 rounded-xl border-[1.5px] border-[#121F3B] bg-white py-2.5 text-[13px] font-bold text-[#121F3B] transition-colors hover:bg-[#F8FAFC]"
+          >
+            <span>استعرض بدائل مشابهة</span>
+            <ArrowLeft size={15} weight="bold" />
+          </a>
+        </>
+      )}
 
       {/* مزايا الخدمة */}
       <ul className="mt-4 space-y-2 text-[12px] font-semibold text-[#47546A]">

@@ -6,7 +6,10 @@ export function useCatalogProduct(slug) {
     queryKey: ["catalog-product", slug],
     queryFn: () => getCatalogProduct(slug),
     enabled: Boolean(slug),
-    staleTime: 5 * 60 * 1000,
+    // مخزون المنتج يتغير من لوحة الأدمن، فنُبقي الكاش قصيراً جداً
+    staleTime: 30 * 1000,
+    refetchOnWindowFocus: true,
+    refetchOnMount: true,
     retry: (failureCount, error) =>
       error?.response?.status === 404 ? false : failureCount < 2,
   });
