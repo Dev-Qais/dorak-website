@@ -4,7 +4,9 @@ import {
   useHeroAnimation,
 } from "../hooks/useHeroAnimation";
 import { HeroBox } from "./HeroBox";
-import patternTileImg from "../../../assets/icons/right.png";
+// خلفية البطاقة تستخدم نقشة الزخارف (left.png) وليس وجه العلامة (right.png):
+// صورة right.png الجديدة مربّعة وبإطار داخلي، فتكرارها كبلاط كان يرسم شبكة مرئية.
+import patternTileImg from "../../../assets/icons/left.png";
 
 function HeroScene({ animation, priceLabel = "65,000", onReserveClick }) {
   // إنشاء الحركة داخلياً إذا لم تصل من المكوّن الأب
