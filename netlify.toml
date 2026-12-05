@@ -1,0 +1,20 @@
+# إعدادات نشر موقع دورَك على Netlify
+# يضمن هذا الملف أن Netlify تبني المشروع بنفس إعدادات بيئة التطوير المحلية.
+
+[build]
+  # أمر البناء (نفس السكربت الموجود في package.json)
+  command = "npm run build"
+  # مجلد الخرج الذي تنتجه Vite
+  publish = "dist"
+
+[build.environment]
+  # Vite 8 يتطلب Node ^20.19.0 || >=22.12.0
+  # بدون هذا السطر قد تستخدم Netlify إصداراً قديماً (18) فيفشل البناء
+  NODE_VERSION = "22.12.0"
+
+# ضروري لتطبيقات SPA مع React Router:
+# يحوّل أي مسار داخلي إلى index.html بدل إرجاع 404
+[[redirects]]
+  from = "/*"
+  to = "/index.html"
+  status = 200
