@@ -16,6 +16,29 @@ const SORT_MAP = {
   price_desc: "price_desc",
 };
 
+// جلب تفاصيل الألعاب وصورها لكل بوكس
+const enrichPackageWithGames = async (item) => {
+  if (item.productType !== "package" || !item.slug) {
+    return item;
+  }
+
+  try {
+    const { data } = await axiosInstance.get(
+      `/box/${encodeURIComponent(item.slug)}`,
+    );
+
+    return {
+      ...item,
+      games: Array.isArray(data?.games)
+        ? data.games
+        : item.games || [],
+    };
+  } catch (error) {
+    console.error(`Failed to load package games: ${item.slug}`, error);
+    return item;
+  }
+};
+
 export const getCatalogProducts = async (params = {}) => {
   const queryParams = {
     page: params.page || 1,
@@ -28,14 +51,17 @@ export const getCatalogProducts = async (params = {}) => {
     queryParams.type = productType;
   }
 
-  // الـ API يستقبل slug التصنيف وليس categoryId.
   const category = params.categorySlug || params.category;
 
   if (category) {
     queryParams.category = category;
   }
 
-  if (params.players !== undefined && params.players !== "" && params.players !== null) {
+  if (
+    params.players !== undefined &&
+    params.players !== "" &&
+    params.players !== null
+  ) {
     const players = Number.parseInt(params.players, 10);
 
     if (Number.isInteger(players) && players >= 1 && players <= 50) {
@@ -43,7 +69,11 @@ export const getCatalogProducts = async (params = {}) => {
     }
   }
 
-  if (params.age !== undefined && params.age !== "" && params.age !== null) {
+  if (
+    params.age !== undefined &&
+    params.age !== "" &&
+    params.age !== null
+  ) {
     const age = Number(params.age);
 
     if (Number.isInteger(age) && age >= 0 && age <= 21) {
@@ -71,8 +101,13 @@ export const getCatalogProducts = async (params = {}) => {
 
   const rawItems = Array.isArray(data) ? data : data?.items || [];
 
+  // جلب تفاصيل البوكسات بالتوازي
+  const enrichedItems = await Promise.all(
+    rawItems.map(enrichPackageWithGames),
+  );
+
   return {
-    items: rawItems.map(mapCatalogProduct),
+    items: enrichedItems.map(mapCatalogProduct),
     total: data?.total ?? rawItems.length,
     page: data?.page ?? queryParams.page,
     limit: data?.limit ?? queryParams.limit,

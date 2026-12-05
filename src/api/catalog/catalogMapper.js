@@ -1,28 +1,31 @@
+
 import { MEDIA_BASE_URL } from "../axiosInstance";
 
 export const resolveMediaUrl = (path) => {
   if (!path) return null;
 
-  if (
-    /^(https?:)?\/\//i.test(path) ||
-    path.startsWith("data:")
-  ) {
+  if (/^(https?:)?\/\//i.test(path) || path.startsWith("data:")) {
     return path;
   }
 
   return `${MEDIA_BASE_URL}${path.startsWith("/") ? "" : "/"}${path}`;
 };
 
-const mapPackageGame = (game = {}) => ({
-  id: game.id ?? null,
-  slug: game.slug || "",
-  slot: game.slot ?? null,
-  name: game.name || "",
-  description: game.description || "",
-  image: resolveMediaUrl(game.imageUrl),
-  rulesVideoUrl: game.rulesVideoUrl || null,
-  singlePurchasePrice: Number(game.singlePurchasePrice ?? 0),
-});
+const mapPackageGame = (game = {}) => {
+  const image = resolveMediaUrl(game.cover || game.imageUrl);
+
+  return {
+    id: game.id ?? null,
+    slug: game.slug || "",
+    slot: game.slot ?? null,
+    name: game.name || "",
+    description: game.description || "",
+    image,
+    cover: image,
+    rulesVideoUrl: game.rulesVideoUrl || null,
+    singlePurchasePrice: Number(game.singlePurchasePrice ?? 0),
+  };
+};
 
 export const mapCatalogProduct = (item) => {
   const isPackage = item.productType === "package";
@@ -37,12 +40,11 @@ export const mapCatalogProduct = (item) => {
 
   const cover = resolveMediaUrl(item.cover) || images[0] || null;
 
-  const gameImages = games.map((game) => game.image).filter(Boolean);
+  const gameImages = games
+    .map((game) => game.image)
+    .filter(Boolean);
 
-  const bundleImages =
-    gameImages.length > 0
-      ? gameImages.slice(0, 3)
-      : images.slice(0, 3);
+  const bundleImages = gameImages.slice(0, 3);
 
   return {
     id: item.id,
