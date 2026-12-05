@@ -1,5 +1,6 @@
 
 import { MEDIA_BASE_URL } from "../axiosInstance";
+import { resolveAvailability } from "./availability";
 
 export const resolveMediaUrl = (path) => {
   if (!path) return null;
@@ -46,6 +47,9 @@ export const mapCatalogProduct = (item) => {
 
   const bundleImages = gameImages.slice(0, 3);
 
+  // التوفر يُحسب مرة واحدة هنا، فيستخدمه الكتالوج وصفحة التفاصيل بالنتيجة نفسها.
+  const { availableQuantity, isAvailable } = resolveAvailability(item);
+
   return {
     id: item.id,
     slug: item.slug,
@@ -69,9 +73,13 @@ export const mapCatalogProduct = (item) => {
     ageMin: Number(item.ageMin ?? 0),
     rentalPrice: Number(item.rentalPrice ?? 0),
     purchasePrice: Number(item.purchasePrice ?? 0),
-    totalQuantity: Number(item.totalQuantity ?? 0),
-    availableQuantity: Number(item.availableQuantity ?? 0),
-    available: Boolean(item.available),
+    totalQuantity:
+      item.totalQuantity === null || item.totalQuantity === undefined
+        ? null
+        : Number(item.totalQuantity),
+    // null = الـ API لم يُرسل الكمية (لا نعتبرها نفاد مخزون)
+    availableQuantity,
+    available: isAvailable,
     games,
   };
 };
