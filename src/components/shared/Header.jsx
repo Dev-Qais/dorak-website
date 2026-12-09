@@ -13,6 +13,7 @@ import {
 import Brand from "./Brand";
 import MobileMenu from "./MobileMenu";
 import HeaderSearch from "./HeaderSearch";
+import Notifications from "./Notifications";
 
 import useCartStore from "../../store/cartStore";
 import useAuthStore, { getUserDisplayName } from "../../store/authStore";
@@ -39,7 +40,6 @@ function Header() {
   const user = useAuthStore((state) => state.user);
   const logout = useAuthStore((state) => state.logout);
 
-  // الـ API يرجّع firstName/lastName، لذلك نشتقّ الاسم بدل user.name فقط.
   const userName = getUserDisplayName(user);
 
   const cartTotal = cartItems.reduce((total, item) => {
@@ -212,6 +212,7 @@ function Header() {
               {renderAuthAction()}
             </div>
 
+            <Notifications />
             {renderCart()}
             <HeaderSearch />
           </div>
