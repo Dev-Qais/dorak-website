@@ -106,7 +106,7 @@ export const formatTime = (value) => {
 
 export function SectionTitle({ label, title, description, icon: Icon }) {
   return (
-    <div className="mb-5 flex items-center justify-between gap-4">
+    <div className="mb-5  flex items-center justify-between gap-4">
       <div className="flex items-center gap-3">
         <div className="flex size-11 shrink-0 items-center justify-center rounded-2xl bg-orange/10 text-orange">
           <Icon size={21} />
