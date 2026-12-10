@@ -118,24 +118,24 @@ function OrderDetailsPage() {
         </div>
       </section>
 
-      <div className="mx-auto -mt-7 max-w-7xl bg-cream  px-4 sm:px-6 lg:px-8">
+      <div className="mx-auto -mt-7 max-w-7xl bg-cream px-4 sm:px-6 lg:px-8">
         {/* Current status */}
         <motion.section
           initial={{ opacity: 0, y: 20 }}
           animate={{ opacity: 1, y: 0 }}
-          className="relative overflow-hidden rounded-[28px]  border border-border-warm bg-cream p-5 shadow-xl shadow-navy/5 sm:p-7"
+          className="relative overflow-hidden rounded-[28px] border border-border-warm bg-cream p-5 shadow-xl shadow-navy/5 sm:p-7"
         >
           <div className="absolute bottom-0 right-0 h-1 w-full bg-gradient-to-l from-orange via-yellow to-purple" />
 
-          <div className="flex flex-col   justify-between gap-5 sm:flex-row sm:items-center">
-            <div className="flex items-center  gap-4">
+          <div className="flex flex-col justify-between gap-5 sm:flex-row sm:items-center">
+            <div className="flex items-center gap-4">
               <div
                 className={`flex size-14 shrink-0 items-center justify-center rounded-2xl ${status.bg} ${status.color}`}
               >
                 <StatusIcon size={27} />
               </div>
 
-              <div >
+              <div>
                 <p className="mb-1 text-xs text-gray-600">الحالة الحالية</p>
                 <h2 className="text-xl font-bold text-navy sm:text-2xl">
                   {status.label}

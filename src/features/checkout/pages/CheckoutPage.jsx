@@ -2,7 +2,9 @@ import { useMemo, useState } from "react";
 import { Link, useNavigate } from "react-router-dom";
 import {
   ArrowLeft,
+  Check,
   CheckCircle,
+  CreditCard,
   Info,
   Lock,
   Money,
@@ -18,11 +20,11 @@ import useAuthStore from "../../../store/authStore";
 import useGovernorates from "../../../hooks/useGovernorates";
 import { useCartQuote } from "../../../hooks/orders/useCartQuote";
 import { useCreateOrder } from "../../../hooks/orders/useCreateOrder";
+import { useCheckout } from "../../../hooks/payments/useCheckout";
+
 import { toOrderItems, governorateName } from "../../../api/orders/orderMapper";
-import {
-  buildConfirmedOrder,
-  saveConfirmedOrder,
-} from "../confirmedOrder";
+
+import { buildConfirmedOrder, saveConfirmedOrder } from "../confirmedOrder";
 
 const MAX_ORDER_ITEMS = 6;
 
@@ -41,6 +43,7 @@ function Label({ children, hint }) {
 function itemMeta(item) {
   const kind = item.items?.length ? `${item.items.length} ألعاب` : "لعبة";
   const mode = item.mode === "buy" ? "شراء" : "إيجار";
+
   const units =
     item.mode === "buy"
       ? `${item.quantity || 1} قطعة`
@@ -60,19 +63,29 @@ function CheckoutPage() {
   const logout = useAuthStore((state) => state.logout);
 
   const { data: governorates = [] } = useGovernorates();
+
   const createOrder = useCreateOrder();
+  const checkoutMutation = useCheckout();
 
   const [district, setDistrict] = useState("");
   const [address, setAddress] = useState("");
   const [notes, setNotes] = useState("");
   const [formError, setFormError] = useState("");
 
+  // طريقة الدفع المختارة
+  const [paymentMethod, setPaymentMethod] = useState("COD");
+
+  // الطلب الذي تم إنشاؤه وننتظر إتمام Checkout له
+  const [paymentOrder, setPaymentOrder] = useState(null);
+
   const customerName =
     [user?.firstName, user?.lastName].filter(Boolean).join(" ") ||
     user?.name ||
     "";
+
   const customerPhone = user?.phone || "";
   const customerEmail = user?.email || "";
+
   const governorateKey = user?.governorate || "Aleppo";
   const cityLabel = governorateName(governorateKey);
 
@@ -84,9 +97,10 @@ function CheckoutPage() {
     enabled: orderItems.length > 0 && orderItems.length <= MAX_ORDER_ITEMS,
   });
 
-  // حساب محلي من أسعار السلة ورسوم المحافظة، يُستخدم إذا لم تنجح تسعيرة الخادم.
+  // الحساب المحلي في حال عدم توفر تسعيرة الخادم
   const localSubtotal = cartItems.reduce((sum, item) => {
     const units = item.mode === "buy" ? item.quantity || 1 : item.weeks || 1;
+
     return sum + item.price * units;
   }, 0);
 
@@ -95,19 +109,50 @@ function CheckoutPage() {
   );
 
   const hasServerQuote = quote.isSuccess && quote.data?.total > 0;
+
   const subtotal = hasServerQuote ? quote.data.subtotal : localSubtotal;
-  const deliveryFee = hasServerQuote ? quote.data.deliveryFee : localDeliveryFee;
-  const total = hasServerQuote ? quote.data.total : localSubtotal + localDeliveryFee;
+
+  const deliveryFee = hasServerQuote
+    ? quote.data.deliveryFee
+    : localDeliveryFee;
+
+  const total = hasServerQuote
+    ? quote.data.total
+    : localSubtotal + localDeliveryFee;
 
   const summaryItems = cartItems.map((item) => ({
     key: item.cartKey,
     name: item.name,
     meta: itemMeta(item),
-    price: item.price * (item.mode === "buy" ? item.quantity || 1 : item.weeks || 1),
+    price:
+      item.price * (item.mode === "buy" ? item.quantity || 1 : item.weeks || 1),
     image: item.image,
   }));
 
   const tooManyItems = cartItems.length > MAX_ORDER_ITEMS;
+
+  // استدعاء Checkout لطلب تم إنشاؤه مسبقاً
+  function handleCheckout(order) {
+    if (!order?.id) {
+      return;
+    }
+
+    checkoutMutation.mutate(order.id, {
+      onSuccess: (data) => {
+        if (!data?.checkoutUrl) {
+          return;
+        }
+
+        window.location.assign(data.checkoutUrl);
+      },
+    });
+  }
+
+  function handleRetryCheckout() {
+    if (!paymentOrder?.id) return;
+
+    handleCheckout(paymentOrder);
+  }
 
   function handleSubmit(event) {
     event.preventDefault();
@@ -123,7 +168,14 @@ function CheckoutPage() {
       return;
     }
 
-    // الباك يقبل حقلاً نصياً واحداً للعنوان، فنجمع فيه الحي والعنوان والملاحظات.
+    if (paymentOrder) {
+      setFormError(
+        "تم إنشاء الطلب مسبقاً. أعد محاولة الدفع بدلاً من إنشاء طلب جديد.",
+      );
+      return;
+    }
+
+    // الباك يقبل حقلاً نصياً واحداً للعنوان
     const addressDetails = [
       `${cityLabel} - ${district.trim()}`,
       address.trim(),
@@ -134,11 +186,15 @@ function CheckoutPage() {
       .slice(0, 500);
 
     createOrder.mutate(
-      { items: orderItems, addressDetails, acceptTerms: true },
+      {
+        items: orderItems,
+        addressDetails,
+        acceptTerms: true,
+        paymentMethod,
+      },
       {
         onSuccess: (order) => {
-          // نجهّز الطلب المؤكَّد (منتجات + صور + مبالغ) قبل تفريغ السلة،
-          // وإلا خسرت صفحة التأكيد كل بياناتها وعرضت "0 منتجات".
+          // تجهيز بيانات صفحة التأكيد
           const confirmedOrder = buildConfirmedOrder({
             order,
             cartItems,
@@ -153,20 +209,37 @@ function CheckoutPage() {
           });
 
           saveConfirmedOrder(confirmedOrder);
+
+          if (paymentMethod === "NEXI") {
+            // نحفظ الطلب حتى لا ننشئ طلباً مكرراً عند فشل الدفع
+            setPaymentOrder(order);
+            clearCart();
+
+            // بدء جلسة الدفع الإلكتروني
+            handleCheckout(order);
+
+            return;
+          }
+
+          // الدفع عند الاستلام: السلوك السابق كما هو
           clearCart();
 
           navigate(
             order.id
               ? `/checkout/confirmation/${order.id}`
               : "/checkout/confirmation",
-            { state: { order: confirmedOrder } },
+            {
+              state: {
+                order: confirmedOrder,
+              },
+            },
           );
         },
       },
     );
   }
 
-  if (cartItems.length === 0) {
+  if (cartItems.length === 0 && !paymentOrder) {
     return (
       <main
         dir="rtl"
@@ -197,6 +270,10 @@ function CheckoutPage() {
 
   const apiError = createOrder.error?.response?.data?.message;
 
+  const checkoutError =
+    checkoutMutation.error?.response?.data?.message ||
+    checkoutMutation.error?.message;
+
   return (
     <main
       dir="rtl"
@@ -209,11 +286,15 @@ function CheckoutPage() {
         <Link to="/" className="transition-colors hover:text-[#F47929]">
           الرئيسية
         </Link>
+
         <span aria-hidden="true">/</span>
+
         <Link to="/cart" className="transition-colors hover:text-[#F47929]">
           السلة
         </Link>
+
         <span aria-hidden="true">/</span>
+
         <span aria-current="page" className="font-semibold text-[#121F3B]">
           إتمام الطلب
         </span>
@@ -240,11 +321,17 @@ function CheckoutPage() {
         <div className="min-w-0 space-y-4">
           {/* تنبيه نطاق التوصيل */}
           <div className="flex items-start gap-2.5 rounded-[14px] border-[1.5px] border-[#F47929] bg-[#FFF2EB] p-3.5">
-            <Info size={18} weight="bold" className="mt-0.5 shrink-0 text-[#F47929]" />
+            <Info
+              size={18}
+              weight="bold"
+              className="mt-0.5 shrink-0 text-[#F47929]"
+            />
+
             <div>
               <p className="text-[13px] font-extrabold text-[#121F3B]">
                 تنبيه التوصيل: الخدمة متاحة حالياً داخل مدينة حلب فقط.
               </p>
+
               <p className="mt-1 text-[12px] font-semibold text-[#475569]">
                 خارج حلب؟ تواصل مع فريق دورك عبر واتساب لترتيب التوصيل.
               </p>
@@ -281,6 +368,7 @@ function CheckoutPage() {
             <div className="mt-4 grid grid-cols-1 gap-3 sm:grid-cols-2">
               <label className="block">
                 <Label>الاسم الكامل *</Label>
+
                 <input
                   type="text"
                   value={customerName}
@@ -293,6 +381,7 @@ function CheckoutPage() {
                 <Label hint="— للتواصل السريع عند التسليم">
                   رقم الهاتف / واتساب *
                 </Label>
+
                 <input
                   type="tel"
                   value={customerPhone}
@@ -304,6 +393,7 @@ function CheckoutPage() {
 
               <label className="block">
                 <Label>المدينة</Label>
+
                 <span className="relative block">
                   <input
                     type="text"
@@ -311,6 +401,7 @@ function CheckoutPage() {
                     readOnly
                     className={`${FIELD} cursor-not-allowed pl-9`}
                   />
+
                   <Lock
                     size={15}
                     weight="bold"
@@ -321,6 +412,7 @@ function CheckoutPage() {
 
               <label className="block">
                 <Label>الحي / المنطقة *</Label>
+
                 <input
                   type="text"
                   value={district}
@@ -332,6 +424,7 @@ function CheckoutPage() {
 
               <label className="block sm:col-span-2">
                 <Label>العنوان التفصيلي *</Label>
+
                 <input
                   type="text"
                   value={address}
@@ -343,6 +436,7 @@ function CheckoutPage() {
 
               <label className="block sm:col-span-2">
                 <Label>ملاحظات للمندوب (اختياري)</Label>
+
                 <textarea
                   rows={3}
                   value={notes}
@@ -360,25 +454,90 @@ function CheckoutPage() {
               2. طريقة الدفع
             </h2>
 
-            <div className="mt-3 flex items-start gap-3 rounded-xl border-[1.5px] border-[#F47929] bg-[#FFF2EB] p-3.5">
-              <Money size={20} weight="bold" className="mt-0.5 shrink-0 text-[#F47929]" />
+            <div className="mt-3 space-y-3">
+              {/* الدفع عند الاستلام */}
+              <label
+                className={`flex cursor-pointer items-start gap-3 rounded-xl border-[1.5px] p-3.5 transition-colors ${
+                  paymentMethod === "COD"
+                    ? "border-[#F47929] bg-[#FFF2EB]"
+                    : "border-[#EAD7C9] bg-[#FFF9F5] hover:border-[#F47929]/60"
+                }`}
+              >
+                <input
+                  type="radio"
+                  name="paymentMethod"
+                  value="COD"
+                  checked={paymentMethod === "COD"}
+                  onChange={() => setPaymentMethod("COD")}
+                  className="mt-1 size-4 accent-[#F47929]"
+                />
 
-              <div className="min-w-0 flex-1">
-                <div className="flex flex-wrap items-center gap-2">
-                  <p className="text-[13px] font-extrabold text-[#121F3B]">
-                    الدفع نقداً عند الاستلام (COD)
-                  </p>
-                  <span className="rounded-full border-[1.5px] border-[#EAD7C9] bg-white px-2 py-0.5 text-[10px] font-bold text-[#475569]">
-                    الوحيد المتاح
+                <Money
+                  size={22}
+                  weight="bold"
+                  className="mt-0.5 shrink-0 text-[#F47929]"
+                />
+
+                <span className="min-w-0 flex-1">
+                  <span className="block text-[13px] font-extrabold text-[#121F3B]">
+                    الدفع نقداً عند الاستلام
                   </span>
-                </div>
 
-                <p className="mt-1 text-[12px] font-semibold text-[#475569]">
-                  ادفع للمندوب عند استلام الصندوق والتأكد من سلامة القطع.
-                </p>
-              </div>
+                  <span className="mt-1 block text-[12px] font-semibold text-[#475569]">
+                    ادفع للمندوب عند استلام الطلب والتأكد منه.
+                  </span>
+                </span>
 
-              <CheckCircle size={20} weight="fill" className="shrink-0 text-[#F47929]" />
+                {paymentMethod === "COD" && (
+                  <Check
+                    size={20}
+                    weight="bold"
+                    className="shrink-0 text-[#F47929]"
+                  />
+                )}
+              </label>
+
+              {/* الدفع الإلكتروني */}
+              <label
+                className={`flex cursor-pointer items-start gap-3 rounded-xl border-[1.5px] p-3.5 transition-colors ${
+                  paymentMethod === "NEXI"
+                    ? "border-[#F47929] bg-[#FFF2EB]"
+                    : "border-[#EAD7C9] bg-[#FFF9F5] hover:border-[#F47929]/60"
+                }`}
+              >
+                <input
+                  type="radio"
+                  name="paymentMethod"
+                  value="NEXI"
+                  checked={paymentMethod === "NEXI"}
+                  onChange={() => setPaymentMethod("NEXI")}
+                  className="mt-1 size-4 accent-[#F47929]"
+                />
+
+                <CreditCard
+                  size={22}
+                  weight="bold"
+                  className="mt-0.5 shrink-0 text-[#F47929]"
+                />
+
+                <span className="min-w-0 flex-1">
+                  <span className="block text-[13px] font-extrabold text-[#121F3B]">
+                    الدفع الإلكتروني
+                  </span>
+
+                  <span className="mt-1 block text-[12px] font-semibold text-[#475569]">
+                    انتقل إلى بوابة الدفع الإلكتروني لإتمام عملية الدفع.
+                  </span>
+                </span>
+
+                {paymentMethod === "NEXI" && (
+                  <Check
+                    size={20}
+                    weight="bold"
+                    className="shrink-0 text-[#F47929]"
+                  />
+                )}
+              </label>
             </div>
           </section>
         </div>
@@ -395,30 +554,65 @@ function CheckoutPage() {
             totalLabel="الإجمالي التقديري"
             editHref="/cart"
           >
-            {(formError || apiError || tooManyItems) && (
+            {(formError || apiError || tooManyItems || checkoutError) && (
               <p className="mt-3 flex items-start gap-2 rounded-xl border-[1.5px] border-red-200 bg-red-50 p-2.5 text-[12px] font-bold text-red-700">
                 <Warning size={15} weight="bold" className="mt-0.5 shrink-0" />
+
                 <span>
                   {formError ||
+                    checkoutError ||
                     apiError ||
                     `الحد الأقصى ${MAX_ORDER_ITEMS} منتجات في الطلب الواحد.`}
                 </span>
               </p>
             )}
 
+            {paymentOrder && checkoutMutation.isError && (
+              <button
+                type="button"
+                onClick={handleRetryCheckout}
+                disabled={checkoutMutation.isPending}
+                className="mt-3 w-full rounded-xl border-[1.5px] border-[#121F3B] bg-white py-3 text-sm font-bold text-[#121F3B] transition hover:bg-[#FFF2EB] disabled:opacity-60"
+              >
+                إعادة محاولة الدفع
+              </button>
+            )}
+
+            {paymentOrder && checkoutMutation.isSuccess && (
+              <div className="mt-3 rounded-xl border border-emerald-200 bg-emerald-50 p-3 text-xs font-bold text-emerald-700">
+                تم تجهيز جلسة الدفع بنجاح، سيتم تحويلك إلى صفحة الدفع.
+              </div>
+            )}
+
             <button
               type="submit"
-              disabled={createOrder.isPending || tooManyItems}
-              className="mt-4 flex w-full items-center justify-center gap-2 rounded-xl border-[2px] border-[#121F3B] bg-[#F47929] py-3 text-sm font-bold text-white  transition-all active:translate-y-0.5 disabled:cursor-not-allowed disabled:bg-[#F1F5F9] "
+              disabled={
+                createOrder.isPending ||
+                checkoutMutation.isPending ||
+                tooManyItems ||
+                Boolean(paymentOrder)
+              }
+              className="mt-4 flex w-full items-center justify-center gap-2 rounded-xl border-[2px] border-[#121F3B] bg-[#F47929] py-3 text-sm font-bold text-white transition-all active:translate-y-0.5 disabled:cursor-not-allowed disabled:bg-[#F1F5F9] disabled:text-[#94A3B8]"
             >
               <CheckCircle size={17} weight="bold" />
+
               <span>
-                {createOrder.isPending ? "جارٍ إرسال الطلب..." : "تأكيد الطلب الآن"}
+                {createOrder.isPending
+                  ? "جارٍ إنشاء الطلب..."
+                  : checkoutMutation.isPending
+                    ? "جارٍ تجهيز الدفع..."
+                    : paymentOrder
+                      ? "تم إنشاء الطلب"
+                      : paymentMethod === "NEXI"
+                        ? "إنشاء الطلب والانتقال للدفع"
+                        : "تأكيد الطلب الآن"}
               </span>
             </button>
 
-            <p className="mt-3 text-center text-[11px] font-semibold leading-relaxed text-[#94A3B8] ">
-              سيتواصل معك فريق دورك عبر واتساب لتأكيد موعد التسليم.
+            <p className="mt-3 text-center text-[11px] font-semibold leading-relaxed text-[#94A3B8]">
+              {paymentMethod === "NEXI"
+                ? "سيتم إنشاء الطلب ثم بدء جلسة الدفع الإلكتروني."
+                : "سيتواصل معك فريق دورك عبر واتساب لتأكيد موعد التسليم."}
             </p>
           </OrderSummaryCard>
         </div>

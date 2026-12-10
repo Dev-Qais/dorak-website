@@ -39,7 +39,10 @@ function useNotificationSocket() {
           await audioContextRef.current.resume();
         }
       } catch (error) {
-        console.warn("Could not initialize notification audio:", error);
+        console.warn(
+          "Could not initialize notification audio:",
+          error,
+        );
       }
     };
 
@@ -53,67 +56,64 @@ function useNotificationSocket() {
   }, []);
 
   // تشغيل نغمة الإشعار
-  
-const playNotificationSound = () => {
-  const audioContext = audioContextRef.current;
+  const playNotificationSound = () => {
+    const audioContext = audioContextRef.current;
 
-  if (!audioContext || audioContext.state !== "running") return;
+    if (!audioContext || audioContext.state !== "running") return;
 
-  const now = audioContext.currentTime;
+    const now = audioContext.currentTime;
 
-  // نقرة تشبه ملامسة قطعة خشبية للطاولة
-  const playClick = (time, frequency, volume) => {
-    const oscillator = audioContext.createOscillator();
-    const gain = audioContext.createGain();
+    const playClick = (time, frequency, volume) => {
+      const oscillator = audioContext.createOscillator();
+      const gain = audioContext.createGain();
 
-    oscillator.type = "triangle";
-    oscillator.frequency.setValueAtTime(frequency, time);
-    oscillator.frequency.exponentialRampToValueAtTime(
-      frequency * 0.45,
-      time + 0.09,
-    );
+      oscillator.type = "triangle";
+      oscillator.frequency.setValueAtTime(frequency, time);
+      oscillator.frequency.exponentialRampToValueAtTime(
+        frequency * 0.45,
+        time + 0.09,
+      );
 
-    gain.gain.setValueAtTime(volume, time);
-    gain.gain.exponentialRampToValueAtTime(
-      0.001,
-      time + 0.09,
-    );
+      gain.gain.setValueAtTime(volume, time);
+      gain.gain.exponentialRampToValueAtTime(
+        0.001,
+        time + 0.09,
+      );
 
-    oscillator.connect(gain);
-    gain.connect(audioContext.destination);
+      oscillator.connect(gain);
+      gain.connect(audioContext.destination);
 
-    oscillator.start(time);
-    oscillator.stop(time + 0.1);
+      oscillator.start(time);
+      oscillator.stop(time + 0.1);
+    };
+
+    const playChime = (time) => {
+      const oscillator = audioContext.createOscillator();
+      const gain = audioContext.createGain();
+
+      oscillator.type = "sine";
+      oscillator.frequency.setValueAtTime(880, time);
+
+      gain.gain.setValueAtTime(0, time);
+      gain.gain.linearRampToValueAtTime(0.09, time + 0.015);
+      gain.gain.exponentialRampToValueAtTime(
+        0.001,
+        time + 0.35,
+      );
+
+      oscillator.connect(gain);
+      gain.connect(audioContext.destination);
+
+      oscillator.start(time);
+      oscillator.stop(time + 0.36);
+    };
+
+    playClick(now, 620, 0.16);
+    playClick(now + 0.075, 460, 0.11);
+    playChime(now + 0.11);
   };
 
-  // رنّة ناعمة تكمل صوت القطعة
-  const playChime = (time) => {
-    const oscillator = audioContext.createOscillator();
-    const gain = audioContext.createGain();
-
-    oscillator.type = "sine";
-    oscillator.frequency.setValueAtTime(880, time);
-
-    gain.gain.setValueAtTime(0, time);
-    gain.gain.linearRampToValueAtTime(0.09, time + 0.015);
-    gain.gain.exponentialRampToValueAtTime(
-      0.001,
-      time + 0.35,
-    );
-
-    oscillator.connect(gain);
-    gain.connect(audioContext.destination);
-
-    oscillator.start(time);
-    oscillator.stop(time + 0.36);
-  };
-
-  playClick(now, 620, 0.16);
-  playClick(now + 0.075, 460, 0.11);
-  playChime(now + 0.11);
-};
-
-
+  // الاتصال بخدمة الإشعارات
   useEffect(() => {
     if (!isAuthenticated || !accessToken) return;
 
@@ -122,13 +122,6 @@ const playNotificationSound = () => {
         token: accessToken,
       },
       transports: ["websocket"],
-    });
-
-    socket.on("connect", () => {
-      console.log(
-        "Notifications socket connected:",
-        socket.id,
-      );
     });
 
     socket.on("notification", (notification) => {
