@@ -79,6 +79,7 @@
 
 @theme {
   /* Brand Colors */
+
   --color-navy: #121f3b;
   --color-orange: #f47929;
   --color-purple: #6d4092;
@@ -86,30 +87,67 @@
   --color-yellow: #ffc233;
 
   /* Neutral Colors */
+
   --color-white: #ffffff;
   --color-gray-600: #4b5565;
   --color-gray-200: #e2e8f0;
-
-  /* Background Colors */
   --color-cream: #fff2eb;
-  --color-surface: #ffffff;
+
+  /* Typography */
+
+  --font-sans: "DG Ghayaty", sans-serif;
+  --font-english: "Baloo Bhaijaan 2", sans-serif;
+
+  /* Radius */
+
+  --radius-button: 12px;
+}
+
+/* =================================
+   DORAK — Colors
+================================= */
+
+:root {
+  color-scheme: light;
+
+  /* Backgrounds */
+
   --color-page: #fff8f4;
+  --color-surface: #ffffff;
+  --color-surface-secondary: #fff2eb;
+  --color-cream: #fff2eb;
+
+  /* Text */
+
+  --color-text-primary: #121f3b;
+  --color-text-secondary: #4b5565;
+  --color-text-muted: #4b5565;
 
   /* Borders */
-  --color-border-warm: #ead9ce;
 
-  /* Interactive Colors */
+  --color-border: #ead9ce;
+  --color-border-subtle: #e2e8f0;
+
+  /* Inputs */
+
+  --color-input-bg: #ffffff;
+
+  /* Interactive */
+
   --color-navy-hover: #1c2e54;
   --color-navy-active: #0b1326;
   --color-orange-active: #e0661a;
   --color-cream-hover: #fff2eb;
 
-  /* Typography */
-  --font-sans: "DG Ghayaty", sans-serif;
-  --font-english: "Baloo Bhaijaan 2", sans-serif;
+  /* Overlay & Shadows */
 
-  /* Radius */
-  --radius-button: 12px;
+  --color-overlay: rgb(18 31 59 / 45%);
+  --color-shadow: rgb(18 31 59 / 10%);
+
+  /* Feedback */
+
+  --color-danger: #ef4444;
+  --color-danger-bg: #fef2f2;
 }
 
 /* =================================
@@ -128,23 +166,26 @@ html {
 body {
   margin: 0;
   min-width: 320px;
-  background-color: var(--color-white);
-  color: var(--color-navy);
+
+  background-color: var(--color-page);
+  color: var(--color-text-primary);
+
   font-family: var(--font-sans);
   -webkit-font-smoothing: antialiased;
 }
-
-/* Form Elements */
 
 input,
 textarea,
 select {
   font-family: var(--font-english);
+  background-color: var(--color-input-bg);
+  color: var(--color-text-primary);
 }
 
 input::placeholder,
 textarea::placeholder {
   font-family: var(--font-english);
+  color: var(--color-text-secondary);
 }
 
 button {
@@ -162,7 +203,9 @@ img {
   max-width: 100%;
 }
 
-/* Selection */
+/* =================================
+   Selection
+================================= */
 
 ::selection {
   color: var(--color-white);

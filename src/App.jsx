@@ -1,4 +1,3 @@
-
 import { Suspense, lazy, useEffect, useState } from "react";
 
 import AppRouter from "./router/AppRouter";
@@ -7,6 +6,8 @@ import PageLoader from "./components/shared/PageLoader";
 import useAuthStore from "./store/authStore";
 import axiosInstance from "./api/axiosInstance";
 import { refreshSession } from "./api/refreshApi";
+
+import useNotificationSocket from "./hooks/notifications/useNotificationSocket";
 
 // المقدّمة تحمل three.js كاملاً، لذلك تُقسم إلى حزمة منفصلة.
 const Intro = lazy(() => import("./features/intro/components/Intro"));
@@ -56,10 +57,7 @@ async function initializeAuth() {
         setUser(data?.user || data);
       }
     } catch (error) {
-      if (
-        error.response?.status === 401 ||
-        error.response?.status === 403
-      ) {
+      if (error.response?.status === 401 || error.response?.status === 403) {
         logout();
       } else {
         const currentUser = useAuthStore.getState().user;
@@ -77,6 +75,9 @@ async function initializeAuth() {
 }
 
 function App() {
+  // اتصال الإشعارات الفورية للمستخدم المسجّل دخوله.
+  useNotificationSocket();
+
   const [showIntro, setShowIntro] = useState(
     () => sessionStorage.getItem("dorak-intro-seen") !== "true",
   );

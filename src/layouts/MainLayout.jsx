@@ -3,15 +3,23 @@ import { Outlet } from "react-router-dom";
 
 import Header from "../components/shared/Header";
 import Footer from "../components/shared/Footer";
+<<<<<<< HEAD
 import MobileBottomNav from "../components/shared/MobileBottomNav";
 import PageLoader from "../components/shared/PageLoader";
 import RouteLoader from "../components/shared/RouteLoader";
+=======
+import ScrollToTop from "../components/shared/ScrollToTop";
+>>>>>>> 679cb6b4df46828829ca95d03940c2c820883d4c
 
 function MainLayout() {
   return (
     <>
+<<<<<<< HEAD
       {/* شاشة النرد: عند فتح الموقع وعند كل تنقّل بين الصفحات */}
       <RouteLoader />
+=======
+      <ScrollToTop />
+>>>>>>> 679cb6b4df46828829ca95d03940c2c820883d4c
 
       <Header />
 
