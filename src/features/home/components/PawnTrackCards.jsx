@@ -11,6 +11,7 @@ const steps = [
     icon: Package,
     dice: 1,
     color: "#F47929",
+    mobileColor: "#F47929",
   },
   {
     number: "02",
@@ -20,6 +21,7 @@ const steps = [
     icon: QrCode,
     dice: 2,
     color: "#FFC233",
+    mobileColor: "#FBBF24",
   },
   {
     number: "03",
@@ -29,6 +31,7 @@ const steps = [
     icon: Crown,
     dice: 3,
     color: "#70449A",
+    mobileColor: "#6D4092",
   },
 ];
 
@@ -139,8 +142,27 @@ function PawnTrackCards({ activeStep, onStepChange }) {
         <Pawn />
       </motion.div>
 
-      {/* Cards */}
-      <div className="grid grid-cols-1 gap-3 md:grid-cols-3 md:gap-4">
+      {/* Cards (موبايل): عمودية مدمجة بعرض الشاشة، النرد على اليمين */}
+      <div className="flex flex-col gap-3 md:hidden">
+        {steps.map((step) => (
+          <div
+            key={step.number}
+            className="flex items-center gap-3 rounded-2xl border-[1.5px] border-[#121F3B] bg-white p-3.5 text-right shadow-[3px_3px_0_#121F3B]"
+          >
+            <Dice value={step.dice} color={step.mobileColor} active={false} />
+
+            <div className="min-w-0 flex-1">
+              <h3 className="text-sm font-black text-navy">{step.title}</h3>
+              <p className="mt-0.5 text-[11px] leading-5 text-gray-600">
+                {step.description}
+              </p>
+            </div>
+          </div>
+        ))}
+      </div>
+
+      {/* Cards (ديسكتوب) */}
+      <div className="hidden grid-cols-1 gap-3 md:grid md:grid-cols-3 md:gap-4">
         {steps.map((step, index) => {
           const Icon = step.icon;
           const isActive = activeStep === index;

@@ -93,7 +93,11 @@ function App() {
     );
   }
 
-  return <AppRouter />;
+  return (
+    <Suspense fallback={<PageLoader />}>
+      <AppRouter />
+    </Suspense>
+  );
 }
 
 export default App;

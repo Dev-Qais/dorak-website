@@ -79,7 +79,7 @@ export default function FeaturedGamesFan({
   return (
     <section
       dir="rtl"
-      className="w-full mt-10 px-3 py-10 sm:px-6 sm:py-14 lg:mt-0 lg:px-10 lg:py-16"
+      className="w-full mt-4 px-4 py-6 sm:mt-10 sm:px-6 sm:py-14 lg:mt-0 lg:px-10 lg:py-16"
     >
       <div className="mx-auto w-full max-w-[1360px]">
         <div className="overflow-hidden rounded-[24px] border-2 border-[#121F3B] bg-[#121F3B] shadow-[0_6px_0_#EAD7C9] sm:rounded-[30px] lg:rounded-[36px]">
@@ -107,17 +107,21 @@ export default function FeaturedGamesFan({
           </div>
 
           {/* Section Header */}
-          <div className="flex flex-wrap items-center justify-between gap-4 px-4 py-6 sm:px-7 lg:px-9">
-            <h2 className="text-xl font-black text-white sm:text-2xl lg:text-[30px]">
-              باقات وألعاب مختارة
-              <span className="mr-2 text-[#FFC233]">لسهرتك</span>
-              <span className="mr-2 text-[#F47929]">◀</span>
-            </h2>
+          <div className="flex flex-wrap items-center justify-center gap-4 px-4 pt-4 pb-2 sm:px-7 sm:py-6 md:justify-between lg:px-9">
+            {/* المثلث ملتصق بكلمة «باقات» */}
+            <div className="flex items-center justify-center gap-2">
+              <span className="text-[#F47929]">◀</span>
+              <h2 className="text-lg font-black text-white sm:text-2xl lg:text-[30px]">
+                باقات وألعاب مختارة
+                <span className="mr-2 text-[#FFC233]">لسهرتك</span>
+              </h2>
+            </div>
 
+            {/* ديسكتوب: الرابط أعلى القسم (في الموبايل ينتقل لأسفل البطاقات) */}
             <button
               type="button"
               onClick={onViewCatalog}
-              className="rounded-lg px-4 py-2 text-[11px] bg-white font-bold text-navy transition hover:border-[#F47929] hover:bg-[#F47929] sm:text-xs"
+              className="hidden md:inline-block rounded-lg px-4 py-2 text-[11px] bg-white font-bold text-navy transition hover:border-[#F47929] hover:bg-[#F47929] sm:text-xs"
             >
               عرض الكتالوج الكامل
               <ArrowLeft className="mr-2 inline" size={14} />
@@ -126,7 +130,7 @@ export default function FeaturedGamesFan({
 
           {/* Cards Fan */}
           <div
-            className="relative h-[clamp(390px,115vw,520px)] w-full touch-pan-y overflow-hidden sm:h-[540px] lg:h-[590px]"
+            className="relative h-[clamp(330px,96vw,400px)] w-full touch-pan-y overflow-hidden sm:h-[540px] lg:h-[590px]"
             onKeyDown={handleKeyDown}
             onPointerDown={handlePointerDown}
             onPointerUp={handlePointerUp}
@@ -227,6 +231,18 @@ export default function FeaturedGamesFan({
                 />
               ))}
             </div>
+          </div>
+
+          {/* موبايل: «تصفّح الكتالوج» في نهاية القسم أسفل البطاقات */}
+          <div className="flex justify-center px-4 pb-5 pt-1 md:hidden">
+            <button
+              type="button"
+              onClick={onViewCatalog}
+              className="inline-flex items-center justify-center gap-2 border-0 bg-transparent px-2 py-2 text-sm font-extrabold !text-white shadow-none transition-colors hover:!text-[#F47929]"
+            >
+              تصفّح الكتالوج
+              <ArrowLeft size={18} strokeWidth={2.5} />
+            </button>
           </div>
         </div>
       </div>

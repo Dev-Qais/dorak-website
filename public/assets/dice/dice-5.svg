@@ -1,0 +1,22 @@
+<svg width="66" height="58" viewBox="0 0 66 58" fill="none" xmlns="http://www.w3.org/2000/svg">
+<g filter="url(#filter0_d_944_1054)">
+<rect width="64" height="56" rx="14" fill="#FFF2EB" shape-rendering="crispEdges"/>
+<rect x="1.25" y="1.25" width="61.5" height="53.5" rx="12.75" stroke="#121F3B" stroke-width="2.5" shape-rendering="crispEdges"/>
+<circle cx="15.36" cy="13.4395" r="4" fill="#121F3B"/>
+<circle cx="48.64" cy="13.4395" r="4" fill="#121F3B"/>
+<circle cx="32" cy="28" r="4" fill="#121F3B"/>
+<circle cx="15.36" cy="42.5605" r="4" fill="#121F3B"/>
+<circle cx="48.64" cy="42.5605" r="4" fill="#121F3B"/>
+</g>
+<defs>
+<filter id="filter0_d_944_1054" x="0" y="0" width="66" height="58" filterUnits="userSpaceOnUse" color-interpolation-filters="sRGB">
+<feFlood flood-opacity="0" result="BackgroundImageFix"/>
+<feColorMatrix in="SourceAlpha" type="matrix" values="0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 127 0" result="hardAlpha"/>
+<feOffset dx="2" dy="2"/>
+<feComposite in2="hardAlpha" operator="out"/>
+<feColorMatrix type="matrix" values="0 0 0 0 0.0705882 0 0 0 0 0.121569 0 0 0 0 0.231373 0 0 0 1 0"/>
+<feBlend mode="normal" in2="BackgroundImageFix" result="effect1_dropShadow_944_1054"/>
+<feBlend mode="normal" in="SourceGraphic" in2="effect1_dropShadow_944_1054" result="shape"/>
+</filter>
+</defs>
+</svg>

@@ -41,7 +41,7 @@ function FeaturedGameCard({
       </div>
 
       {/* Card Information */}
-      <div className="shrink-0 bg-white p-3 text-[#121F3B] sm:p-4">
+      <div className="shrink-0 bg-white p-2.5 text-[#121F3B] sm:p-4">
         <div className="mb-1 flex items-center justify-between gap-2">
           <h3 className="truncate text-sm font-black sm:text-base">
             {game.name} - {game.englishName}
@@ -55,12 +55,12 @@ function FeaturedGameCard({
 
         {active ? (
           <>
-            <p className="mb-3 text-right text-[10px] leading-relaxed text-[#7A869A] sm:text-xs">
+            <p className="mb-2 line-clamp-1 text-right text-[10px] leading-relaxed text-[#7A869A] sm:mb-3 sm:line-clamp-none sm:text-xs">
               {game.description}
             </p>
 
             {/* Specs Strip: Active Only */}
-            <div className="mb-3 flex items-center justify-between gap-1 rounded-lg bg-[#FFF2EB] px-2 py-2 text-[10px] font-bold text-[#121F3B] sm:text-xs">
+            <div className="mb-2 flex items-center justify-between gap-1 rounded-lg bg-[#FFF2EB] px-2 py-1.5 sm:mb-3 sm:py-2 text-[10px] font-bold text-[#121F3B] sm:text-xs">
               <span className="flex items-center gap-1">
                 <Users size={13} />
                 {game.players}
@@ -81,13 +81,14 @@ function FeaturedGameCard({
               <button
                 type="button"
                 onClick={onDetails}
-                className="flex min-h-9 flex-1 items-center justify-center gap-1 rounded-lg border border-[#121F3B] bg-[#F47929] px-2 py-2 text-[10px] font-black text-white shadow-[2px_2px_0_#121F3B] transition hover:-translate-y-0.5 sm:text-xs"
+                className="flex w-full items-center justify-center gap-2 whitespace-nowrap rounded-xl border-[1.5px] border-[#121F3B] bg-[#F47929] px-2 py-2.5 text-xs font-bold !text-white shadow-[2px_2px_0_#121F3B] transition hover:-translate-y-0.5 md:min-h-9 md:flex-1 md:w-auto md:gap-1 md:rounded-lg md:border md:py-2 md:font-black"
               >
                 التفاصيل والحجز
                 <ArrowLeft size={13} />
               </button>
 
-              <div className="shrink-0 text-left">
+              {/* السعر محذوف في الموبايل */}
+              <div className="hidden shrink-0 text-left md:block">
                 <strong className="block whitespace-nowrap text-xs font-black sm:text-sm">
                   {game.price} ل.س
                 </strong>
@@ -98,11 +99,12 @@ function FeaturedGameCard({
               </div>
             </div>
 
+            {/* «أضف إلى السلة» محذوف في الموبايل حسب C-01_Landing_Mobile */}
             {onAddToCart && (
               <button
                 type="button"
                 onClick={onAddToCart}
-                className="mt-2 flex w-full items-center justify-center gap-2 rounded-lg border border-[#121F3B] bg-[#FFF2EB] py-2 text-[11px] font-bold text-[#121F3B] transition hover:bg-[#FFC233]"
+                className="mt-2 hidden w-full md:flex items-center justify-center gap-2 rounded-lg border border-[#121F3B] bg-[#FFF2EB] py-2 text-[11px] font-bold text-[#121F3B] transition hover:bg-[#FFC233]"
               >
                 <ShoppingCart size={14} />
                 أضف إلى السلة
@@ -115,7 +117,7 @@ function FeaturedGameCard({
               {game.category}
             </span>
 
-            <strong className="whitespace-nowrap text-[10px] font-black">
+            <strong className="hidden whitespace-nowrap text-[10px] font-black md:inline">
               {game.price} ل.س
             </strong>
           </div>

@@ -49,9 +49,9 @@ export default function useFeaturedGamesAnimation(totalGames) {
   const layout = useMemo(() => {
     if (screenWidth < 640) {
       return {
-        step: screenWidth * 0.245,
-        width: "min(76vw, 310px)",
-        height: "clamp(340px, 112vw, 430px)",
+        step: screenWidth * 0.22,
+        width: "min(60vw, 236px)",
+        height: "clamp(290px, 84vw, 340px)",
         sideScale: 0.78,
         outerScale: 0.65,
       };

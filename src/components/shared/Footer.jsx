@@ -32,7 +32,7 @@ const socialLinks = [
 
 function Footer() {
   return (
-    <footer dir="rtl" className="bg-[#121f3b] text-white">
+    <footer dir="rtl" className="hidden bg-[#121f3b] text-white md:block">
       <div className="mx-auto max-w-[1440px] px-5 pt-8 pb-5 sm:px-8 md:px-10 md:pt-10 lg:px-12">
 
         {/* Main Footer */}

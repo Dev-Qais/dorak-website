@@ -1,6 +1,6 @@
 
 import { useState } from "react";
-import { Plus, Minus } from "lucide-react";
+import { Plus, Minus, ArrowLeft } from "lucide-react";
 
 const faqs = [
   {
@@ -30,24 +30,34 @@ const faqs = [
   },
 ];
 
+const MOBILE_VISIBLE = 4;
+
 function FAQSection() {
   const [openIndex, setOpenIndex] = useState(0);
+  const [showAll, setShowAll] = useState(false);
 
   return (
     <section
       id="faq"
       dir="rtl"
-      className="w-full px-5 py-14 sm:py-16 lg:py-20"
+      className="w-full scroll-mt-24 px-4 py-8 sm:px-5 sm:py-16 lg:py-20"
     >
       <div className="mx-auto w-full max-w-[980px]">
         {/* Section Heading */}
         <div className="mb-7 text-center sm:mb-8">
-          <div className="mb-2 flex items-center justify-center gap-3">
-            <span className="h-2 w-2 rounded-full bg-[#f47929]" />
+          <div className="mb-2 flex items-center justify-center gap-2.5">
+            {/* المثلث البرتقالي */}
+            <svg aria-hidden="true" viewBox="0 0 12 12" className="size-3 shrink-0">
+              <path d="M10 1 L10 11 L2 6 Z" fill="#F47929" />
+            </svg>
             <h2 className="text-xl font-extrabold text-[#121f3b] sm:text-2xl lg:text-[28px]">
               الأسئلة الشائعة والسياسات
             </h2>
-            <span className="h-2 w-2 rounded-full bg-[#f47929]" />
+            {/* شرطتا // البنفسجيتان */}
+            <svg aria-hidden="true" viewBox="0 0 20 20" className="size-5 shrink-0">
+              <path d="M8 3 L4 15" stroke="#6D4092" strokeWidth="2.5" strokeLinecap="round" />
+              <path d="M15 3 L11 15" stroke="#6D4092" strokeWidth="2.5" strokeLinecap="round" />
+            </svg>
           </div>
 
           <p className="text-xs font-medium leading-6 text-[#7a869a] sm:text-sm">
@@ -59,14 +69,18 @@ function FAQSection() {
         <div className="flex flex-col gap-2.5 sm:gap-3">
           {faqs.map((faq, index) => {
             const isOpen = openIndex === index;
+            // في الموبايل نعرض 4 أسئلة فقط حتى الضغط على «عرض المزيد»
+            const hiddenOnMobile = !showAll && index >= MOBILE_VISIBLE;
 
             return (
               <div
                 key={faq.question}
-                className={`overflow-hidden rounded-2xl border-2 transition-all duration-300 ${
+                className={`overflow-hidden rounded-2xl border-[1.5px] transition-all duration-300 sm:border-2 ${
+                  hiddenOnMobile ? "hidden md:block" : ""
+                } ${
                   isOpen
-                    ? "border-[#121f3b] bg-[#fff8f4] shadow-[0_3px_0_#f47929]"
-                    : "border-[#121f3b] bg-white shadow-[0_2px_0_#121f3b]"
+                    ? "border-[#121f3b] bg-[#fff8f4] shadow-[3px_3px_0_#f47929] sm:shadow-[0_3px_0_#f47929]"
+                    : "border-[#121f3b] bg-white shadow-[3px_3px_0_#121f3b] sm:shadow-[0_2px_0_#121f3b]"
                 }`}
               >
                 <button
@@ -113,6 +127,20 @@ function FAQSection() {
             );
           })}
         </div>
+
+        {/* عرض المزيد (موبايل) — أسفل اليمين */}
+        {!showAll && faqs.length > MOBILE_VISIBLE && (
+          <div className="mt-4 flex justify-start md:hidden">
+            <button
+              type="button"
+              onClick={() => setShowAll(true)}
+              className="inline-flex items-center gap-1 text-sm font-black text-orange"
+            >
+              عرض المزيد
+              <ArrowLeft size={16} />
+            </button>
+          </div>
+        )}
       </div>
     </section>
   );
